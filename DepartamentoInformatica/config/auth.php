@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\Utilizadores;
 
 return [
 
@@ -46,7 +47,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | User Providers
+    | Utilizadores Providers
     |--------------------------------------------------------------------------
     |
     | All authentication guards have a user provider, which defines how the

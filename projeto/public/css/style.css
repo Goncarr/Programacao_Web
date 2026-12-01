@@ -1,0 +1,219 @@
+/* ==========================================================
+   Partilha de Equipamentos - plain CSS (no Bootstrap/Tailwind)
+   Replaces: bootstrap.min.css, style.css (Tailwind) and style.css
+   ========================================================== */
+
+:root {
+    --font-main: 'Poppins', ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-primary: #0d6efd;
+    --color-primary-dark: #0b5ed7;
+    --color-nav: #212529;
+    --color-bg: #f5f6f8;
+    --color-text: #212529;
+    --color-muted: #6c757d;
+    --color-border: #dee2e6;
+    --container-width: 1140px;
+    --radius: 8px;
+}
+
+/* ---------- Reset / base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-main);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-text);
+    background: var(--color-bg);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    margin: 0 0 .5rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+h1 { font-size: 2rem; margin-bottom: 1.25rem; }
+h5 { font-size: 1.25rem; }
+
+p { margin: 0 0 1rem; }
+img { max-width: 100%; vertical-align: middle; }
+a { color: var(--color-primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- Layout helpers ---------- */
+.container {
+    width: 100%;
+    max-width: var(--container-width);
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+main.container {
+    flex: 1;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+}
+
+.texto { font-size: 1.1rem; }
+.text-muted { color: var(--color-muted); }
+
+/* ---------- Header / navbar ---------- */
+.site-header { background: var(--color-nav); }
+
+.navbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: .5rem 0;
+}
+
+.navbar-brand { display: inline-flex; align-items: center; }
+.logo-img { height: 40px; width: auto; }
+
+.navbar-toggler {
+    display: none;
+    padding: .25rem .6rem;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: #fff;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.navbar-menu {
+    display: flex;
+    align-items: center;
+    flex-basis: auto;
+}
+
+.navbar-nav {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-item { display: flex; align-items: center; }
+
+.nav-link {
+    display: block;
+    padding: .5rem .75rem;
+    color: rgba(255, 255, 255, .75);
+}
+.nav-link:hover,
+.nav-link:focus { color: #fff; text-decoration: none; }
+
+.nav-separator { color: rgba(255, 255, 255, .5); }
+
+/* ---------- Cards grid ---------- */
+.card-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.equipamento-img {
+    height: 160px;
+    background: #e9ecef;
+}
+
+.card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1rem;
+}
+
+.card-title { margin-bottom: .5rem; }
+.card-text { margin: 0 0 .25rem; }
+.card-text:first-of-type { margin-bottom: .75rem; }
+
+/* ---------- Buttons ---------- */
+.btn {
+    display: inline-block;
+    padding: .4rem .9rem;
+    font: inherit;
+    text-align: center;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.btn:hover { text-decoration: none; }
+
+.btn-primary {
+    color: #fff;
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+}
+.btn-primary:hover {
+    background: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+}
+
+.card-body .btn { margin-top: auto; }
+
+/* ---------- Footer ---------- */
+.site-footer {
+    padding: 1rem 0;
+    text-align: center;
+    color: #fff;
+    background: var(--color-nav);
+}
+
+/* ---------- Focus ---------- */
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 768px) {
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 992px) {
+    .card-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (max-width: 991.98px) {
+    .navbar-toggler { display: block; }
+
+    .navbar-menu {
+        display: none;
+        width: 100%;
+    }
+    .navbar-menu.open { display: block; }
+
+    .navbar-nav {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        padding-top: .5rem;
+    }
+    .nav-separator { display: none; }
+    .nav-item { flex-wrap: wrap; }
+}
+

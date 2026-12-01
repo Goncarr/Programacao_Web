@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id('id_reserva');
             $table->date('date_inicio');
             $table->date('data_fim');
-            $table->integer('id_utilizador'); //Foreign Key
-            $table->integer('id_emprestimo'); //Foreign Key
+            $table->foreignId('user_id')->constrained('users', 'id_utilizador');
+            $table->foreignId('id_emprestimo')->constrained('emprestimos', 'id_emprestimo');
         });
     }
 

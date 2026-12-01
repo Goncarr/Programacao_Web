@@ -11,9 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('reserva_tem_equipamento', function (Blueprint $table) {
-            $table->integer('id_reserva'); //Foreign Key
-            $table->integer('id_equipamento'); //Foreign Key
+        Schema::create('emprestimos', function (Blueprint $table) {
+            $table->id('id_emprestimo');
+            $table->date('data_levantamento');
+            $table->date('data_devolucao');
         });
     }
 
@@ -22,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('reserva_has_equipamento');
+        Schema::dropIfExists('emprestimo');
     }
 };

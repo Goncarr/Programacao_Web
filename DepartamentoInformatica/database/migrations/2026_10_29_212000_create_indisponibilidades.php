@@ -16,7 +16,7 @@ return new class extends Migration
             $table->date('data_inicio');
             $table->date('data_fim');
             $table->string('motivo');
-            $table->integer('id_equipamento'); //Foreign Key
+            $table->foreignId('id_equipamento')->constrained('equipamentos', 'id_equipamento');
         });
     }
 

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->longText('descricao');
             $table->enum('estado', ['Bom','Razoavél','Usado']);
             $table->string('localizacao');
-            $table->integer('id_categoria'); //Foreign Key
+            $table->foreignId('id_categoria')->constrained('categorias', 'id_categoria');
         });
     }
 

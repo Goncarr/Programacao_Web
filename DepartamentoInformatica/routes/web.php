@@ -1,12 +1,16 @@
 <?php
 
+use App\Http\Controllers\EquipamentoController;
+use App\Http\Controllers\ReservaController;
+use App\Http\Controllers\UtilizadorController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('inicio');
 
 Route::view('/equipamentos', 'equipamentos')->name('equipamentos');
 
-Route::view('/reservas', 'reservas')->name('reservas');
+
+Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas');
 
 Route::middleware([
     'auth:sanctum',

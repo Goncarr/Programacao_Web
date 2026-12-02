@@ -5,5 +5,11 @@
 @section('content')
     <h1>Reservas</h1>
     <p>Aqui vão aparecer as reservas feitas pelo utilizador.</p>
-@endsection
 
+    @can('gerir-equipamentos')
+        <p>Reservas Disponiveis</p>
+    @endcan
+
+    @foreach($Reserva) @endforeach
+
+@endsection

@@ -13,8 +13,9 @@ return new class extends Migration
     {
         Schema::create('emprestimos', function (Blueprint $table) {
             $table->id('id_emprestimo');
-            $table->date('data_levantamento');
-            $table->date('data_devolucao');
+            $table->date('data_levantamento')->nullable();
+            $table->date('data_devolucao')->nullable();
+            $table->timestamps();
         });
     }
 

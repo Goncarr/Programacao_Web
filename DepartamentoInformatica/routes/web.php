@@ -1,10 +1,17 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\EquipamentoController;
+use App\Http\Controllers\UtilizadorController;
 
 Route::view('/', 'welcome')->name('inicio');
 
-Route::view('/equipamentos', 'equipamentos')->name('equipamentos');
+Route::get('/equipamentos', function () {
+    return view('equipamentos', [
+        'equipamentos' => \App\Models\Equipamento::with('categoria')->get(),
+    ]);
+})->name('equipamentos');
 
 Route::view('/reservas', 'reservas')->name('reservas');
 
@@ -26,4 +33,7 @@ Route::middleware(['auth', 'can:gerir-equipamentos'])->group(function () {
 Route::middleware(['auth', 'can:administrar'])->group(function () {
     Route::get('/utilizadores', [UtilizadorController::class, 'index']);
 });
+
+Route::resource('categorias',
+    CategoriaController::class)->except('show');
 

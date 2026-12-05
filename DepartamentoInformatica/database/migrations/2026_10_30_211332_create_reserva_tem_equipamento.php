@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('reserva_tem_equipamento', function (Blueprint $table) {
             $table->foreignId('id_reserva')->constrained('reservas','id_reserva');
             $table->foreignId('id_equipamento')->constrained('equipamentos','id_equipamento');
+            $table->timestamps();
         });
     }
 

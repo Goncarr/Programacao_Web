@@ -11,6 +11,7 @@ class Categoria extends Model
 
     protected $table = 'categorias';
     protected $primaryKey = 'id_categoria';
+    public $timestamps = false;
     protected $fillable = ['nome', 'descricao'];
 
     function equipamentos()

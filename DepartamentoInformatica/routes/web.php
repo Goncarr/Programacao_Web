@@ -4,10 +4,15 @@ use App\Http\Controllers\EquipamentoController;
 use App\Http\Controllers\ReservaController;
 use App\Http\Controllers\UtilizadorController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CategoriaController;
 
 Route::view('/', 'welcome')->name('inicio');
 
-Route::view('/equipamentos', 'equipamentos')->name('equipamentos');
+Route::get('/equipamentos', function () {
+    return view('equipamentos', [
+        'equipamentos' => \App\Models\Equipamento::with('categoria')->get(),
+    ]);
+})->name('equipamentos');
 
 
 Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas');

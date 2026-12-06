@@ -9,13 +9,6 @@ use App\Http\Controllers\CategoriaController;
 
 Route::view('/', 'welcome')->name('inicio');
 
-Route::get('/equipamentos', function () {
-    return view('equipamentos', [
-        'equipamentos' => \App\Models\Equipamento::with('categoria')->get(),
-    ]);
-})->name('equipamentos');
-
-
 Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas');
 
 Route::middleware([
@@ -32,6 +25,9 @@ Route::middleware([
 Route::middleware(['auth', 'can:gerir-equipamentos'])->group(function () {
     Route::get('/equipamentos/gerir', [EquipamentoController::class, 'gerir']
     );
+
+    Route::resource('equipamentos', EquipamentoController::class)
+        ->except(['index', 'show']);
 });
 
 Route::middleware(['auth', 'can:administrar'])->group(function () {
@@ -50,3 +46,6 @@ Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function ()
     Route::put('/emprestimos/{id}', [EmprestimoController::class, 'update'])->name('emprestimos.update');;
     Route::delete('/emprestimos/{id}/delete', [EmprestimoController::class, 'destroy'])->name('emprestimos.destroy');
 });
+
+Route::resource('equipamentos', EquipamentoController::class)
+    ->only(['index', 'show']);

@@ -388,3 +388,12 @@ button:focus-visible {
     .nav-separator { display: none; }
     .nav-item { flex-wrap: wrap; }
 }
+
+.detalhe.detalhe-largo {
+    max-width: none;
+    width: 100%;
+}
+
+.detalhe-item.detalhe-item-largo {
+    grid-column: 1 / -1;
+}

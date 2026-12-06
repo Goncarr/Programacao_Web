@@ -9,6 +9,8 @@ class Equipamento extends Model
 {
     use hasFactory;
 
+    public const ESTADOS = ['Bom', 'Razoavél', 'Usado'];
+
     protected $table = 'equipamentos';
     protected $primaryKey = 'id_equipamento';
     protected $fillable = ['codigo','nome','descricao','estado','localizacao','id_categoria'];

@@ -2,69 +2,67 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreEquipamentoRequest;
+use App\Http\Requests\UpdateEquipamentoRequest;
+use App\Models\Categoria;
 use App\Models\Equipamento;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class EquipamentoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $equipamentos = Equipamento::with('categoria')->orderBy('nome')->get();
+
+        return view('equipamentos.index', compact('equipamentos'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        $categorias = Categoria::orderBy('nome')->get();
+        $estados = Equipamento::ESTADOS;
+
+        return view('equipamentos.create', compact('categorias', 'estados'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreEquipamentoRequest $request)
     {
-        //
+        Equipamento::create($request->validated());
+
+        return redirect()->route('equipamentos.index')
+            ->with('success', 'Equipamento criado com sucesso.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Equipamento $equipamento)
     {
-        //
+        $equipamento->load('categoria');
+
+        return view('equipamentos.show', compact('equipamento'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Equipamento $equipamento)
     {
-        //
+        $categorias = Categoria::orderBy('nome')->get();
+        $estados = Equipamento::ESTADOS;
+
+        return view('equipamentos.edit', compact('equipamento', 'categorias', 'estados'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Equipamento $equipamento)
+    public function update(UpdateEquipamentoRequest $request, Equipamento $equipamento)
     {
+        $equipamento->update($request->validated());
 
+        return redirect()->route('equipamentos.index')
+            ->with('success', 'Equipamento atualizado com sucesso.');
     }
-
-    /**
-     * Remove the specified resource from storage.
-     */
 
     public function destroy(Equipamento $equipamento)
     {
         Gate::authorize('administrar');
 
         $equipamento->delete();
-        return redirect()->route('equipamentos.index');
+
+        return redirect()->route('equipamentos.index')
+            ->with('success', 'Equipamento eliminado com sucesso.');
     }
 }

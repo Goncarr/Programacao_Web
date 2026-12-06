@@ -13,7 +13,7 @@
 <header class="site-header">
     <nav class="navbar container">
         <a class="navbar-brand" href="/">
-            <img src="{{ asset('image/uac_logo.png') }}" alt="Logo" class="logo-img">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo" class="logo-img">
         </a>
 
         <button class="navbar-toggler" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
@@ -25,6 +25,7 @@
                 <li class="nav-item"><a class="nav-link" href="/">Início</a></li>
                 <li class="nav-item"><a class="nav-link" href="/equipamentos">Equipamentos</a></li>
                 <li class="nav-item"><a class="nav-link" href="/reservas">Reservas</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ route('categorias.index') }}">Categorias</a></li>
                 @can('gerir-equipamentos')
                     <li class="nav-item"><a class="nav-link" href="/reservas">gerir</a></li>
                 @endcan
@@ -57,4 +58,3 @@
 </script>
 </body>
 </html>
-

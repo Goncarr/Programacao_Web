@@ -53,7 +53,7 @@ class EquipamentoController extends Controller
      */
     public function update(Request $request, Equipamento $equipamento)
     {
-        //
+
     }
 
     /**

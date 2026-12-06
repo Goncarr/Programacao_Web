@@ -13,10 +13,15 @@ return new class extends Migration
     {
         Schema::create('reservas', function (Blueprint $table) {
             $table->id('id_reserva');
-            $table->date('date_inicio');
+            $table->date('data_inicio');
             $table->date('data_fim');
-            $table->foreignId('user_id')->constrained('users', 'id_utilizador');
-            $table->foreignId('id_emprestimo')->constrained('emprestimos', 'id_emprestimo');
+            $table->foreignId('user_id')
+                ->constrained('users', 'id_utilizador')
+                ->cascadeOnDelete();;
+            $table->foreignId('id_emprestimo')
+                ->constrained('emprestimos', 'id_emprestimo')
+                ->cascadeOnDelete();;
+            $table->timestamps();
         });
     }
 

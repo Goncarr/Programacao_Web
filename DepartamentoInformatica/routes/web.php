@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\EmprestimoController;
+use App\Http\Controllers\EquipamentoController;
+use App\Http\Controllers\ReservaController;
+use App\Http\Controllers\UtilizadorController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoriaController;
-use App\Http\Controllers\EquipamentoController;
-use App\Http\Controllers\UtilizadorController;
 
 Route::view('/', 'welcome')->name('inicio');
 
@@ -13,7 +15,8 @@ Route::get('/equipamentos', function () {
     ]);
 })->name('equipamentos');
 
-Route::view('/reservas', 'reservas')->name('reservas');
+
+Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas');
 
 Route::middleware([
     'auth:sanctum',
@@ -27,7 +30,8 @@ Route::middleware([
 
 
 Route::middleware(['auth', 'can:gerir-equipamentos'])->group(function () {
-    Route::get('/equipamentos/gerir', [EquipamentoController::class, 'gerir']);
+    Route::get('/equipamentos/gerir', [EquipamentoController::class, 'gerir']
+    );
 });
 
 Route::middleware(['auth', 'can:administrar'])->group(function () {
@@ -37,3 +41,12 @@ Route::middleware(['auth', 'can:administrar'])->group(function () {
 Route::resource('categorias',
     CategoriaController::class)->except('show');
 
+Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {
+    Route::get('/emprestimos', [EmprestimoController::class, 'index'])->name('emprestimos.index');
+    Route::get('/emprestimos/create', [EmprestimoController::class, 'create'])->name('emprestimos.create');
+    Route::post('/emprestimos', [EmprestimoController::class, 'store'])->name('emprestimos.store');
+    Route::get('/emprestimos/{id}', [EmprestimoController::class, 'show'])->name('emprestimos.show');
+    Route::get('/emprestimos/{id}/edit', [EmprestimoController::class, 'edit'])->name('emprestimos.edit');
+    Route::put('/emprestimos/{id}', [EmprestimoController::class, 'update'])->name('emprestimos.update');;
+    Route::delete('/emprestimos/{id}/delete', [EmprestimoController::class, 'destroy'])->name('emprestimos.destroy');
+});

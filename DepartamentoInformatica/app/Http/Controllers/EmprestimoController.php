@@ -12,7 +12,8 @@ class EmprestimoController extends Controller
      */
     public function index()
     {
-        return Emprestimo::all();
+
+        return view('emprestimos.index', ['emprestimos' => Emprestimo::all()]);
     }
 
     /**
@@ -20,13 +21,17 @@ class EmprestimoController extends Controller
      */
     public function show($id)
     {
-        $emprestimo = Emprestimo::find($id);
+        $emprestimo = Emprestimo::with('reserva')->findOrFail($id);
 
-        if (!$emprestimo) {
-            return response()->json(['message' => 'Emprestimo não encontrado'],404);
-        }
+        return view('emprestimos.show', ['emprestimo' => $emprestimo]);
+    }
 
-        return  response()->json($emprestimo);
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('emprestimos.create', ['emprestimo' => new Emprestimo()]);
     }
 
     /**
@@ -34,67 +39,58 @@ class EmprestimoController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'data_levantamento' => 'nullable|date|required_with:data_devolucao',
-            'data_devolucao'    => 'nullable|date|after_or_equal:data_levantamento',
-        ]);
+        $emprestimo = Emprestimo::create($this->validar($request));
 
-        $emprestimo = Emprestimo::create($validated);
-        return response()->json($emprestimo,201);
+        return redirect()->route('emprestimos.show', $emprestimo)
+            ->with('success', 'Empréstimo criado com sucesso!');
     }
 
-    public  function update(Request $request,$id){
-        $emprestimo = Emprestimo::find($id);
-
-        if (!$emprestimo) {
-            return response()->json(['message' => 'Emprestimo não encontrado'],404);
-        }
-
-        $emprestimo->update($request->all());
-        return  response()->json(null,204);
-    }
-
-    public function destroy($id)
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit($id)
     {
-        $emprestimo = Emprestimo::find($id);
+        $emprestimo = Emprestimo::findOrFail($id);
 
-        if (!$emprestimo) {
-            return response()->json(['message' => 'Emprestimo não encontrado'],404);
-        }
-
-        $emprestimo->delete();
-        return  response()->json(null,204);
+        return view('emprestimos.edit', ['emprestimo' => $emprestimo]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function registarLevantamento(Request $request, Emprestimo $emprestimo)
+    public function update(Request $request, $id)
     {
-            if (!$emprestimo->data_levantamento) {
-                return back()->withErrors(['levantamenteo' => 'Já houve um levantamento']);
+        $emprestimo = Emprestimo::findOrFail($id);
 
-        }
+        $emprestimo->update($this->validar($request));
 
-        $emprestimo->update(['data_levantamento' => today()]);
-            return back()->with('sucess','levantamento registado com sucesso');
+        return redirect()->route('emprestimos.show', $emprestimo)
+            ->with('success', 'Empréstimo atualizado com sucesso!');
+    }
+
+    /**
+     * Validation rules shared by store and update.
+     */
+    private function validar(Request $request): array
+    {
+        return $request->validate([
+            'data_levantamento' => 'nullable|date',
+            'data_devolucao' => 'nullable|date|after_or_equal:data_levantamento',
+        ], [
+            'data_devolucao.after_or_equal' => 'A data de devolução não pode ser anterior à data de levantamento.',
+        ]);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function registarDevolucao(Emprestimo $emprestimo)
+    public function destroy($id)
     {
-        if (!$emprestimo->data_devolucao) {
-            return back()->withErrors(['levantamenteo' => 'Já houve um levantamento']);
+        $emprestimo = Emprestimo::findOrFail($id);
 
-        }
+        $emprestimo->delete();
 
-        if ($emprestimo->data_devolucao) {
-            return back()->withErrors(['devolucao' => 'Já foi devolvido.']);
-        }
-
-        $emprestimo->update(['data_devolucao' => today()]);
-        return back()->with('sucess','levantamento registado com sucesso');
+        return redirect()->route('emprestimos.index')
+            ->with('success', 'Empréstimo eliminado com sucesso!');
     }
 }

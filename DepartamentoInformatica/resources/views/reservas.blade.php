@@ -10,6 +10,8 @@
         <p>Reservas Disponiveis</p>
     @endcan
 
-    @foreach($Reserva) @endforeach
+    @foreach($reservas as $reserva)
+
+    @endforeach
 
 @endsection

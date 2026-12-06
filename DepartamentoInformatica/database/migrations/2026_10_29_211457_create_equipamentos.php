@@ -18,7 +18,7 @@ return new class extends Migration
             $table->longText('descricao');
             $table->enum('estado', ['Bom','Razoavél','Usado']);
             $table->string('localizacao');
-            $table->foreignId('id_categoria')->constrained('categorias', 'id_categoria');
+            $table->foreignId('id_categoria')->constrained('categorias', 'id_categoria')->cascadeOnDelete();
             $table->timestamps();
         });
     }

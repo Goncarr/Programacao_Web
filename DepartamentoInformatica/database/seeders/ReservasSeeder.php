@@ -1,10 +1,10 @@
 <?php
 
 namespace Database\Seeders;
-use App\Models\Reserva;
 use App\Models\Emprestimo;
-use App\Models\User;
 use App\Models\Equipamento;
+use App\Models\Reserva;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class ReservasSeeder extends Seeder

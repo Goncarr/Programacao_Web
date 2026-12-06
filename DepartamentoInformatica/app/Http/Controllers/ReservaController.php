@@ -14,7 +14,7 @@ class ReservaController extends Controller
     {
         $reservas = Reserva::all();
 
-        return view('reservas');
+        return view('reservas', ['reservas' => $reservas]);
     }
 
     /**

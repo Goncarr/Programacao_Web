@@ -253,6 +253,99 @@ main.container {
     border-color: #f5c2c0;
 }
 
+/* ---------- Detail page (emprestimos.show) ---------- */
+.link-voltar {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--color-muted);
+    font-size: .95rem;
+}
+.link-voltar:hover { color: var(--color-primary); }
+
+.detalhe {
+    max-width: 720px;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-top: 4px solid var(--color-primary);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 8px rgba(13, 27, 76, .06);
+    overflow: hidden;
+}
+
+.detalhe-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+}
+.detalhe-cabecalho h1 { margin: 0; font-size: 1.6rem; }
+
+.detalhe-lista {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin: 0;
+    padding: .5rem 1.5rem;
+}
+
+.detalhe-item {
+    padding: .9rem 0;
+    border-bottom: 1px solid var(--color-border);
+}
+.detalhe-item:last-child { border-bottom: 0; }
+
+.detalhe-item dt {
+    margin-bottom: .2rem;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+.detalhe-item dd {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.detalhe-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: 1rem 1.5rem;
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+}
+.detalhe-acoes form { margin: 0; }
+
+.btn-secundario {
+    color: var(--color-primary);
+    background: #fff;
+    border-color: var(--color-primary);
+}
+.btn-secundario:hover {
+    color: #fff;
+    background: var(--color-primary);
+}
+
+/* Status badges */
+.estado {
+    display: inline-block;
+    padding: .25rem .75rem;
+    font-size: .85rem;
+    font-weight: 600;
+    border-radius: 999px;
+}
+.estado-pendente  { color: #8a5a00; background: #fff4d6; }
+.estado-ativo     { color: var(--color-primary); background: #e3e8f7; }
+.estado-concluido { color: var(--color-success); background: #e6f4ea; }
+
+@media (min-width: 576px) {
+    .detalhe-lista { grid-template-columns: repeat(2, 1fr); column-gap: 2rem; }
+    .detalhe-item:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
     padding: 1rem 0;

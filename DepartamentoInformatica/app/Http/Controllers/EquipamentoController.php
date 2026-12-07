@@ -6,15 +6,36 @@ use App\Http\Requests\StoreEquipamentoRequest;
 use App\Http\Requests\UpdateEquipamentoRequest;
 use App\Models\Categoria;
 use App\Models\Equipamento;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class EquipamentoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $equipamentos = Equipamento::with('categoria')->orderBy('nome')->get();
+        $pesquisa = $request->query('q');
+        $idCategoria = $request->query('categoria');
+        $estado = $request->query('estado');
 
-        return view('equipamentos.index', compact('equipamentos'));
+        $equipamentos = Equipamento::with('categoria')
+            ->when($pesquisa, function ($query, $pesquisa) {
+                $query->where(function ($q) use ($pesquisa) {
+                    $q->where('nome', 'like', "%{$pesquisa}%")
+                        ->orWhere('codigo', 'like', "%{$pesquisa}%")
+                        ->orWhere('localizacao', 'like', "%{$pesquisa}%");
+                });
+            })
+            ->when($idCategoria, fn ($query, $id) => $query->where('id_categoria', $id))
+            ->when($estado, fn ($query, $valor) => $query->where('estado', $valor))
+            ->orderBy('nome')
+            ->get();
+
+        $categorias = Categoria::orderBy('nome')->get();
+        $estados = Equipamento::ESTADOS;
+
+        return view('equipamentos.index', compact(
+            'equipamentos', 'categorias', 'estados', 'pesquisa', 'idCategoria', 'estado'
+        ));
     }
 
     public function create()

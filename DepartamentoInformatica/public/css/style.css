@@ -397,3 +397,37 @@ button:focus-visible {
 .detalhe-item.detalhe-item-largo {
     grid-column: 1 / -1;
 }
+
+.form-pesquisa {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    margin-bottom: 1.5rem;
+}
+
+.form-pesquisa .form-grupo,
+.form-pesquisa .form-acoes {
+    margin: 0;
+}
+
+.form-pesquisa input,
+.form-pesquisa select {
+    box-sizing: border-box;
+    width: 280px;
+    height: 48px;
+    padding: 0 1rem;
+    font-family: inherit;
+    font-size: 1rem;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    background-color: #fff;
+    color: inherit;
+}
+
+.form-pesquisa .btn {
+    box-sizing: border-box;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+}

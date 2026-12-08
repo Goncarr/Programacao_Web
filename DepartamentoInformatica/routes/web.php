@@ -7,9 +7,8 @@ use App\Http\Controllers\UtilizadorController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoriaController;
 
-Route::view('/', 'welcome')->name('inicio');
 
-Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas');
+Route::view('/', 'welcome')->name('inicio');
 
 Route::middleware([
     'auth:sanctum',
@@ -25,13 +24,22 @@ Route::middleware(['auth', 'can:administrar'])->group(function () {
     Route::get('/utilizadores', [UtilizadorController::class, 'index']);
 });
 
+
+Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas.index');
+Route::get('/reservas/create', [ReservaController::class, 'create'])->name('reservas.create');
+Route::post('/reservas', [ReservaController::class, 'store'])->name('reservas.store');
+Route::get('/reservas/{reserva}/edit', [ReservaController::class, 'edit'])->name('reservas.edit');
+Route::put('/reservas/{reserva}', [ReservaController::class, 'update'])->name('reservas.update');
+Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])->name('reservas.destroy');
+
+
 Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {
     Route::get('/emprestimos', [EmprestimoController::class, 'index'])->name('emprestimos.index');
     Route::get('/emprestimos/create', [EmprestimoController::class, 'create'])->name('emprestimos.create');
     Route::post('/emprestimos', [EmprestimoController::class, 'store'])->name('emprestimos.store');
     Route::get('/emprestimos/{id}', [EmprestimoController::class, 'show'])->name('emprestimos.show');
     Route::get('/emprestimos/{id}/edit', [EmprestimoController::class, 'edit'])->name('emprestimos.edit');
-    Route::put('/emprestimos/{id}', [EmprestimoController::class, 'update'])->name('emprestimos.update');;
+    Route::put('/emprestimos/{id}', [EmprestimoController::class, 'update'])->name('emprestimos.update');
     Route::delete('/emprestimos/{id}/delete', [EmprestimoController::class, 'destroy'])->name('emprestimos.destroy');
 });
 

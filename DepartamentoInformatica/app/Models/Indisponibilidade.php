@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Indisponibilidade extends Model
 {
-    use hasFactory;
+    use HasFactory;
 
     protected $table = 'indisponibilidades';
     protected $primaryKey = 'id_indisponibilidade';

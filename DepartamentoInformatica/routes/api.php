@@ -1,16 +1,24 @@
 <?php
 
-
+use App\Http\Controllers\Api\CategoriaController;
 use App\Http\Controllers\Api\EmprestimoController;
+use App\Http\Controllers\Api\EquipamentoController;
+use App\Http\Controllers\Api\ReservaController;
 use App\Http\Controllers\UtilizadorController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\CategoriaController;
-use App\Http\Controllers\Api\EquipamentoController;
+
 
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
+
+
+Route::get('/reservas', [ReservaController::class, 'index'])->name('api.reservas.index');
+Route::post('/reservas', [ReservaController::class, 'store'])->name('api.reservas.store');
+Route::get('/reservas/{reserva}', [ReservaController::class, 'show'])->name('api.reservas.show');
+Route::match(['put', 'patch'], '/reservas/{reserva}', [ReservaController::class, 'update'])->name('api.reservas.update');
+Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])->name('api.reservas.destroy');
 
 
 Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {
@@ -18,9 +26,10 @@ Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function ()
     Route::get('emprestimos/{id}', [EmprestimoController::class, 'show']);
     Route::delete('emprestimos/{id}', [EmprestimoController::class, 'destroy']);
     Route::post('emprestimos', [EmprestimoController::class, 'store']);
-    Route::put('emprestimos/{id}', [EmprestimoController::class, 'update']);;
+    Route::put('emprestimos/{id}', [EmprestimoController::class, 'update']);
 });
 
+// Categorias e equipamentos
 Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {
     Route::get('categorias', [CategoriaController::class, 'index']);
     Route::get('categorias/{id}', [CategoriaController::class, 'show']);
@@ -35,6 +44,7 @@ Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function ()
     Route::put('equipamentos/{id}', [EquipamentoController::class, 'update']);
 });
 
+
 Route::middleware(['auth:sanctum', 'can:administrar'])->group(function () {
     Route::get('utilizadores', [UtilizadorController::class, 'index']);
     Route::get('utilizadores/{id}', [UtilizadorController::class, 'show']);
@@ -42,5 +52,3 @@ Route::middleware(['auth:sanctum', 'can:administrar'])->group(function () {
     Route::post('utilizadores', [UtilizadorController::class, 'store']);
     Route::put('utilizadores/{id}', [UtilizadorController::class, 'update']);
 });
-
-

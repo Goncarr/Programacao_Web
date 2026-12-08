@@ -7,19 +7,31 @@ use Illuminate\Database\Eloquent\Model;
 
 class Reserva extends Model
 {
-    use hasFactory;
+    use HasFactory;
 
     protected $table = 'reservas';
     protected $primaryKey = 'id_reserva';
-    protected $fillable = ['id_emprestimo','id_utilizador', 'data_inicio','data_fim','aprovado'];
+    protected $fillable = ['id_emprestimo', 'user_id', 'data_inicio', 'data_fim', 'aprovado'];
+
+    protected $casts = [
+        'data_inicio' => 'date',
+        'data_fim'    => 'date',
+        'aprovado'    => 'boolean',
+    ];
+
+    public function utilizador()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id_utilizador');
+    }
 
     public function emprestimo()
     {
-        return $this->belongsTo(Emprestimo::class, 'id_emprestimo');
+        return $this->belongsTo(Emprestimo::class, 'id_emprestimo', 'id_emprestimo');
     }
 
     public function equipamentos()
     {
-        return $this->belongsToMany(Equipamento::class, 'reserva_tem_equipamento', 'id_reserva', 'id_equipamento');
+        return $this->belongsToMany(Equipamento::class, 'reserva_tem_equipamento', 'id_reserva', 'id_equipamento')
+            ->withTimestamps();
     }
 }

@@ -13,6 +13,11 @@ class Indisponibilidade extends Model
     protected $primaryKey = 'id_indisponibilidade';
     protected $fillable = ['data_inicio','data_fim','motivo','id_equipamento'];
 
+    protected $casts = [
+        'data_inicio' => 'date',
+        'data_fim'    => 'date',
+    ];
+
     function equipamento()
     {
         return $this->belongsTo(Equipamento::class, 'id_equipamento');

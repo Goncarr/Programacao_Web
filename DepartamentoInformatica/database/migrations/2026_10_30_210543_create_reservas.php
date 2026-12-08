@@ -19,6 +19,7 @@ return new class extends Migration
                 ->constrained('users', 'id_utilizador')
                 ->cascadeOnDelete();
             $table->foreignId('id_emprestimo')
+                ->unique()                                  // cada empréstimo só pode ter uma reserva
                 ->constrained('emprestimos', 'id_emprestimo')
                 ->cascadeOnDelete();
             $table->boolean('aprovado')->default(false);

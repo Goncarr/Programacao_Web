@@ -20,9 +20,21 @@ Route::middleware([
     })->name('dashboard');
 });
 
+
+Route::middleware(['auth', 'can:gerir-equipamentos'])->group(function () {
+    Route::get('/equipamentos/gerir', [EquipamentoController::class, 'gerir']
+    );
+
+    Route::resource('equipamentos', EquipamentoController::class)
+        ->except(['index', 'show']);
+});
+
 Route::middleware(['auth', 'can:administrar'])->group(function () {
     Route::get('/utilizadores', [UtilizadorController::class, 'index']);
 });
+
+Route::resource('categorias',
+    CategoriaController::class)->except('show');
 
 
 Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas.index');
@@ -43,32 +55,5 @@ Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function ()
     Route::delete('/emprestimos/{id}/delete', [EmprestimoController::class, 'destroy'])->name('emprestimos.destroy');
 });
 
-// Categorias: consultar com login; criar, editar e eliminar só o gestor/administrador
-Route::middleware('auth')->group(function () {
-    Route::get('/categorias', [CategoriaController::class, 'index'])->name('categorias.index');
-});
-
-Route::middleware(['auth', 'can:gerir-equipamentos'])->group(function () {
-    Route::get('/categorias/create', [CategoriaController::class, 'create'])->name('categorias.create');
-    Route::post('/categorias', [CategoriaController::class, 'store'])->name('categorias.store');
-    Route::get('/categorias/{id}/edit', [CategoriaController::class, 'edit'])->name('categorias.edit');
-    Route::put('/categorias/{id}', [CategoriaController::class, 'update'])->name('categorias.update');
-    Route::delete('/categorias/{id}', [CategoriaController::class, 'destroy'])->name('categorias.destroy');
-});
-
-// Equipamentos: consultar e pesquisar com login; gerir só o gestor/administrador
-Route::middleware('auth')->group(function () {
-    Route::get('/equipamentos', [EquipamentoController::class, 'index'])->name('equipamentos.index');
-});
-
-Route::middleware(['auth', 'can:gerir-equipamentos'])->group(function () {
-    Route::get('/equipamentos/create', [EquipamentoController::class, 'create'])->name('equipamentos.create');
-    Route::post('/equipamentos', [EquipamentoController::class, 'store'])->name('equipamentos.store');
-    Route::get('/equipamentos/{id}/edit', [EquipamentoController::class, 'edit'])->name('equipamentos.edit');
-    Route::put('/equipamentos/{id}', [EquipamentoController::class, 'update'])->name('equipamentos.update');
-    Route::delete('/equipamentos/{id}', [EquipamentoController::class, 'destroy'])->name('equipamentos.destroy');
-});
-
-Route::middleware('auth')->group(function () {
-    Route::get('/equipamentos/{id}', [EquipamentoController::class, 'show'])->whereNumber('id')->name('equipamentos.show');
-});
+Route::resource('equipamentos', EquipamentoController::class)
+    ->only(['index', 'show']);

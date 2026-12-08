@@ -1,7 +1,12 @@
+@php
+    $hoje = now()->format('Y-m-d');
+@endphp
+
 <div class="form-row">
     <div class="form-group">
         <label for="data_inicio">Data início</label>
         <input type="date" id="data_inicio" name="data_inicio" class="form-control"
+               min="{{ $hoje }}"
                value="{{ old('data_inicio', $reserva->data_inicio?->format('Y-m-d')) }}">
         @error('data_inicio')
         <small class="erro">{{ $message }}</small>
@@ -11,6 +16,7 @@
     <div class="form-group">
         <label for="data_fim">Data fim</label>
         <input type="date" id="data_fim" name="data_fim" class="form-control"
+               min="{{ old('data_inicio', $reserva->data_inicio?->format('Y-m-d')) ?: $hoje }}"
                value="{{ old('data_fim', $reserva->data_fim?->format('Y-m-d')) }}">
         @error('data_fim')
         <small class="erro">{{ $message }}</small>
@@ -55,28 +61,18 @@
     @enderror
 </div>
 
-<div class="form-group">
-    <label for="id_emprestimo">Empréstimo</label>
-    <select id="id_emprestimo" name="id_emprestimo" class="form-control">
-        <option value="">-- escolher --</option>
-        @foreach ($emprestimos as $e)
-            <option value="{{ $e->id_emprestimo }}"
-                @selected(old('id_emprestimo', $reserva->id_emprestimo) == $e->id_emprestimo)>
-                #{{ $e->id_emprestimo }}
-                @if ($e->data_levantamento)
-                    ({{ $e->data_levantamento }} → {{ $e->data_devolucao ?? '?' }})
-                @else
-                    (sem datas)
-                @endif
-            </option>
-        @endforeach
-    </select>
-    @error('id_emprestimo')
-    <small class="erro">{{ $message }}</small>
-    @enderror
-</div>
-
 <div class="form-actions">
     <button type="submit" class="btn btn-primary">Guardar</button>
     <a href="{{ route('reservas.index') }}" class="btn btn-secondary">Cancelar</a>
 </div>
+
+<script>
+    // Ao escolher a data de início, a data de fim não pode ser anterior a ela
+    document.getElementById('data_inicio').addEventListener('change', function () {
+        const fim = document.getElementById('data_fim');
+        fim.min = this.value;
+        if (fim.value && fim.value < this.value) {
+            fim.value = this.value;
+        }
+    });
+</script>

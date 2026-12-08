@@ -1,18 +1,40 @@
 <?php
 
-use App\Http\Controllers\Api\ReservaController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CategoriaController;
+use App\Http\Controllers\Api\EmprestimoController;
+use App\Http\Controllers\Api\ReservaController;
+use App\Http\Controllers\UtilizadorController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::apiResource('categorias',
-    CategoriaController::class)->names('api.categorias');
+
+Route::apiResource('categorias', CategoriaController::class)->names('api.categorias');
+
 Route::get('/reservas', [ReservaController::class, 'index'])->name('api.reservas.index');
 Route::post('/reservas', [ReservaController::class, 'store'])->name('api.reservas.store');
 Route::get('/reservas/{reserva}', [ReservaController::class, 'show'])->name('api.reservas.show');
 Route::match(['put', 'patch'], '/reservas/{reserva}', [ReservaController::class, 'update'])->name('api.reservas.update');
 Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])->name('api.reservas.destroy');
+
+
+Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {
+    Route::get('emprestimos', [EmprestimoController::class, 'index']);
+    Route::get('emprestimos/{id}', [EmprestimoController::class, 'show']);
+    Route::delete('emprestimos/{id}', [EmprestimoController::class, 'destroy']);
+    Route::post('emprestimos', [EmprestimoController::class, 'store']);
+    Route::put('emprestimos/{id}', [EmprestimoController::class, 'update']);
+});
+
+
+Route::middleware(['auth:sanctum', 'can:administrar'])->group(function () {
+    Route::get('utilizadores', [UtilizadorController::class, 'index']);
+    Route::get('utilizadores/{id}', [UtilizadorController::class, 'show']);
+    Route::delete('utilizadores/{id}', [UtilizadorController::class, 'destroy']);
+    Route::post('utilizadores', [UtilizadorController::class, 'store']);
+    Route::put('utilizadores/{id}', [UtilizadorController::class, 'update']);
+});

@@ -11,11 +11,12 @@ class Reserva extends Model
 
     protected $table = 'reservas';
     protected $primaryKey = 'id_reserva';
-    protected $fillable = ['id_emprestimo', 'user_id', 'data_inicio', 'data_fim'];
+    protected $fillable = ['id_emprestimo', 'user_id', 'data_inicio', 'data_fim', 'aprovado'];
 
     protected $casts = [
         'data_inicio' => 'date',
         'data_fim'    => 'date',
+        'aprovado'    => 'boolean',
     ];
 
     public function utilizador()
@@ -30,6 +31,7 @@ class Reserva extends Model
 
     public function equipamentos()
     {
-        return $this->belongsToMany(Equipamento::class, 'reserva_tem_equipamento', 'id_reserva', 'id_equipamento');
+        return $this->belongsToMany(Equipamento::class, 'reserva_tem_equipamento', 'id_reserva', 'id_equipamento')
+            ->withTimestamps();
     }
 }

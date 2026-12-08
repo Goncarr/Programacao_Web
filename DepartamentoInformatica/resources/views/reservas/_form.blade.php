@@ -62,7 +62,12 @@
         @foreach ($emprestimos as $e)
             <option value="{{ $e->id_emprestimo }}"
                 @selected(old('id_emprestimo', $reserva->id_emprestimo) == $e->id_emprestimo)>
-                #{{ $e->id_emprestimo }} ({{ $e->data_levantamento }} → {{ $e->data_devolucao }})
+                #{{ $e->id_emprestimo }}
+                @if ($e->data_levantamento)
+                    ({{ $e->data_levantamento }} → {{ $e->data_devolucao ?? '?' }})
+                @else
+                    (sem datas)
+                @endif
             </option>
         @endforeach
     </select>

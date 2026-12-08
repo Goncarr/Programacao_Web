@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-
+use Illuminate\Database\Eloquent\Model;
 
 class Equipamento extends Model
 {
     use HasFactory;
+
+    public const ESTADOS = ['Bom', 'Razoavél', 'Usado'];
 
     protected $table = 'equipamentos';
     protected $primaryKey = 'id_equipamento';
@@ -26,6 +27,7 @@ class Equipamento extends Model
 
     public function reservas()
     {
-        return $this->belongsToMany(Reserva::class, 'reserva_tem_equipamento', 'id_equipamento', 'id_reserva');
+        return $this->belongsToMany(Reserva::class, 'reserva_tem_equipamento', 'id_equipamento', 'id_reserva')
+            ->withTimestamps();
     }
 }

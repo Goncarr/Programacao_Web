@@ -16,9 +16,9 @@ return new class extends Migration
             $table->string('nome');
             $table->string('codigo');
             $table->longText('descricao');
-            $table->enum('estado', ['Bom','Razoavél','Usado']);
+            $table->enum('estado', ['Bom', 'Razoavél', 'Usado']);
             $table->string('localizacao');
-            $table->foreignId('id_categoria')->constrained('categorias', 'id_categoria');
+            $table->foreignId('id_categoria')->constrained('categorias', 'id_categoria')->cascadeOnDelete();
             $table->timestamps();
         });
     }
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('equipamento');
+        Schema::dropIfExists('equipamentos');
     }
 };

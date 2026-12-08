@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id('id_categoria');
             $table->string('nome');
             $table->string('descricao');
-            $table->timestamps();
         });
     }
 

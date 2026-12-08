@@ -17,10 +17,11 @@ return new class extends Migration
             $table->date('data_fim');
             $table->foreignId('user_id')
                 ->constrained('users', 'id_utilizador')
-                ->cascadeOnDelete();;
+                ->cascadeOnDelete();
             $table->foreignId('id_emprestimo')
                 ->constrained('emprestimos', 'id_emprestimo')
-                ->cascadeOnDelete();;
+                ->cascadeOnDelete();
+            $table->boolean('aprovado')->default(false);
             $table->timestamps();
         });
     }
@@ -30,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('reserva');
+        Schema::dropIfExists('reservas');
     }
 };

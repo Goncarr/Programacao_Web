@@ -2,16 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Emprestimo extends Model
 {
-    use hasFactory;
-
     protected $table = 'emprestimos';
     protected $primaryKey = 'id_emprestimo';
     protected $fillable = ['data_devolucao', 'data_levantamento'];
+    use HasFactory;
 
     function reserva()
     {

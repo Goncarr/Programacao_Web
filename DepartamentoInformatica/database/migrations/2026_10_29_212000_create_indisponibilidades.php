@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('motivo');
             $table->foreignId('id_equipamento')
                 ->constrained('equipamentos', 'id_equipamento')
-                ->cascadeOnDelete();;
+                ->cascadeOnDelete();
             $table->timestamps();
         });
     }
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('indisponibilidade');
+        Schema::dropIfExists('indisponibilidades');
     }
 };

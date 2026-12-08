@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Categoria extends Model
 {
-    use hasFactory;
+    use HasFactory;
 
     protected $table = 'categorias';
     protected $primaryKey = 'id_categoria';

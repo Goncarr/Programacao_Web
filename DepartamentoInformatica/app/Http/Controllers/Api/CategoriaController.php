@@ -3,49 +3,68 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreCategoriaRequest;
-use App\Http\Requests\UpdateCategoriaRequest;
-use App\Http\Resources\CategoriaResource;
 use App\Models\Categoria;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CategoriaController extends Controller
 {
     public function index()
     {
-        return CategoriaResource::collection(
-            Categoria::withCount('equipamentos')->orderBy('nome')->get()
-        );
+        return Categoria::all();
     }
 
-    public function store(StoreCategoriaRequest $request)
+    public function store(Request $request)
     {
-        $categoria = Categoria::create($request->validated());
+        $request->validate([
+            'nome' => ['required', 'string', 'max:255', 'unique:categorias,nome'],
+            'descricao' => ['required', 'string', 'max:255'],
+        ]);
 
-        return new CategoriaResource($categoria); // o Laravel responde 201 sozinho
+        $categoria = new Categoria();
+        $categoria->nome = $request->nome;
+        $categoria->descricao = $request->descricao;
+        $categoria->save();
+
+        return response()->json($categoria, 201);
     }
 
-    public function show(Categoria $categoria)
+    public function show($id)
     {
-        return new CategoriaResource($categoria->loadCount('equipamentos'));
+        return Categoria::findOrFail($id);
     }
 
-    public function update(UpdateCategoriaRequest $request, Categoria $categoria)
+    public function update(Request $request, $id)
     {
-        $categoria->update($request->validated());
+        $categoria = Categoria::findOrFail($id);
 
-        return new CategoriaResource($categoria);
+        $request->validate([
+            'nome' => [
+                'required', 'string', 'max:255',
+                Rule::unique('categorias', 'nome')->ignore($categoria->id_categoria, 'id_categoria'),
+            ],
+            'descricao' => ['required', 'string', 'max:255'],
+        ]);
+
+        $categoria->nome = $request->nome;
+        $categoria->descricao = $request->descricao;
+        $categoria->save();
+
+        return $categoria;
     }
 
-    public function destroy(Categoria $categoria)
+    public function destroy($id)
     {
+        $categoria = Categoria::findOrFail($id);
+
         if ($categoria->equipamentos()->exists()) {
             return response()->json([
-                'message' => 'A categoria tem equipamentos associados e não pode ser eliminada.',
+                'message' => 'Não é possível eliminar: a categoria tem equipamentos associados.',
             ], 409);
         }
 
         $categoria->delete();
 
-        return response()->noContent(); // 204
+        return response()->json(null, 204);
     }
 }

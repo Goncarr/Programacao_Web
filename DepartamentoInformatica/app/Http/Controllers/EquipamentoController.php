@@ -2,88 +2,130 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreEquipamentoRequest;
-use App\Http\Requests\UpdateEquipamentoRequest;
 use App\Models\Categoria;
 use App\Models\Equipamento;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class EquipamentoController extends Controller
 {
     public function index(Request $request)
     {
-        $pesquisa = $request->query('q');
-        $idCategoria = $request->query('categoria');
-        $estado = $request->query('estado');
+        // PP-37: pesquisa por nome, código ou localização, e filtros por categoria e estado
+        $pesquisa = $request->input('q');
+        $idCategoria = $request->input('categoria');
+        $estado = $request->input('estado');
 
-        $equipamentos = Equipamento::with('categoria')
-            ->when($pesquisa, function ($query, $pesquisa) {
-                $query->where(function ($q) use ($pesquisa) {
-                    $q->where('nome', 'like', "%{$pesquisa}%")
-                        ->orWhere('codigo', 'like', "%{$pesquisa}%")
-                        ->orWhere('localizacao', 'like', "%{$pesquisa}%");
-                });
-            })
-            ->when($idCategoria, fn ($query, $id) => $query->where('id_categoria', $id))
-            ->when($estado, fn ($query, $valor) => $query->where('estado', $valor))
-            ->orderBy('nome')
-            ->get();
+        $query = Equipamento::with('categoria');
 
-        $categorias = Categoria::orderBy('nome')->get();
-        $estados = Equipamento::ESTADOS;
+        if ($pesquisa) {
+            $query->where(function ($q) use ($pesquisa) {
+                $q->where('nome', 'like', '%' . $pesquisa . '%')
+                    ->orWhere('codigo', 'like', '%' . $pesquisa . '%')
+                    ->orWhere('localizacao', 'like', '%' . $pesquisa . '%');
+            });
+        }
 
-        return view('equipamentos.index', compact(
-            'equipamentos', 'categorias', 'estados', 'pesquisa', 'idCategoria', 'estado'
-        ));
+        if ($idCategoria) {
+            $query->where('id_categoria', $idCategoria);
+        }
+
+        if ($estado) {
+            $query->where('estado', $estado);
+        }
+
+        $equipamentos = $query->orderBy('nome')->get();
+
+        return view('equipamentos.index', [
+            'equipamentos' => $equipamentos,
+            'categorias' => Categoria::orderBy('nome')->get(),
+            'estados' => Equipamento::ESTADOS,
+            'pesquisa' => $pesquisa,
+            'idCategoria' => $idCategoria,
+            'estado' => $estado,
+        ]);
     }
 
     public function create()
     {
-        $categorias = Categoria::orderBy('nome')->get();
-        $estados = Equipamento::ESTADOS;
-
-        return view('equipamentos.create', compact('categorias', 'estados'));
+        return view('equipamentos.create', [
+            'categorias' => Categoria::orderBy('nome')->get(),
+            'estados' => Equipamento::ESTADOS,
+        ]);
     }
 
-    public function store(StoreEquipamentoRequest $request)
+    public function store(Request $request)
     {
-        Equipamento::create($request->validated());
+        $request->validate([
+            'codigo' => ['required', 'string', 'max:255', 'unique:equipamentos,codigo'],
+            'nome' => ['required', 'string', 'max:255'],
+            'descricao' => ['required', 'string'],
+            'estado' => ['required', Rule::in(Equipamento::ESTADOS)],
+            'localizacao' => ['required', 'string', 'max:255'],
+            'id_categoria' => ['required', 'exists:categorias,id_categoria'],
+        ]);
 
-        return redirect()->route('equipamentos.index')
-            ->with('success', 'Equipamento criado com sucesso.');
+        $equipamento = new Equipamento();
+        $equipamento->codigo = $request->codigo;
+        $equipamento->nome = $request->nome;
+        $equipamento->descricao = $request->descricao;
+        $equipamento->estado = $request->estado;
+        $equipamento->localizacao = $request->localizacao;
+        $equipamento->id_categoria = $request->id_categoria;
+        $equipamento->save();
+
+        return redirect('/equipamentos')->with('success', 'Equipamento criado com sucesso.');
     }
 
-    public function show(Equipamento $equipamento)
+    public function show($id)
     {
-        $equipamento->load('categoria');
+        $equipamento = Equipamento::with('categoria')->findOrFail($id);
 
-        return view('equipamentos.show', compact('equipamento'));
+        return view('equipamentos.show', ['equipamento' => $equipamento]);
     }
 
-    public function edit(Equipamento $equipamento)
+    public function edit($id)
     {
-        $categorias = Categoria::orderBy('nome')->get();
-        $estados = Equipamento::ESTADOS;
+        $equipamento = Equipamento::findOrFail($id);
 
-        return view('equipamentos.edit', compact('equipamento', 'categorias', 'estados'));
+        return view('equipamentos.edit', [
+            'equipamento' => $equipamento,
+            'categorias' => Categoria::orderBy('nome')->get(),
+            'estados' => Equipamento::ESTADOS,
+        ]);
     }
 
-    public function update(UpdateEquipamentoRequest $request, Equipamento $equipamento)
+    public function update(Request $request, $id)
     {
-        $equipamento->update($request->validated());
+        $equipamento = Equipamento::findOrFail($id);
 
-        return redirect()->route('equipamentos.index')
-            ->with('success', 'Equipamento atualizado com sucesso.');
+        $request->validate([
+            'codigo' => [
+                'required', 'string', 'max:255',
+                Rule::unique('equipamentos', 'codigo')->ignore($equipamento->id_equipamento, 'id_equipamento'),
+            ],
+            'nome' => ['required', 'string', 'max:255'],
+            'descricao' => ['required', 'string'],
+            'estado' => ['required', Rule::in(Equipamento::ESTADOS)],
+            'localizacao' => ['required', 'string', 'max:255'],
+            'id_categoria' => ['required', 'exists:categorias,id_categoria'],
+        ]);
+
+        $equipamento->codigo = $request->codigo;
+        $equipamento->nome = $request->nome;
+        $equipamento->descricao = $request->descricao;
+        $equipamento->estado = $request->estado;
+        $equipamento->localizacao = $request->localizacao;
+        $equipamento->id_categoria = $request->id_categoria;
+        $equipamento->save();
+
+        return redirect('/equipamentos')->with('success', 'Equipamento atualizado com sucesso.');
     }
 
-    public function destroy(Equipamento $equipamento)
+    public function destroy($id)
     {
-        Gate::authorize('administrar');
+        Equipamento::findOrFail($id)->delete();
 
-        $equipamento->delete();
-
-        return redirect()->route('equipamentos.index')
-            ->with('success', 'Equipamento eliminado com sucesso.');
+        return redirect('/equipamentos')->with('success', 'Equipamento eliminado com sucesso.');
     }
 }

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id('id_emprestimo');
             $table->date('data_levantamento');
             $table->date('data_devolucao');
+            $table->timestamps();
         });
     }
 

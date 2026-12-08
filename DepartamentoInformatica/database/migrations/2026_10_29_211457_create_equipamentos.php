@@ -19,6 +19,7 @@ return new class extends Migration
             $table->enum('estado', ['Bom','Razoavél','Usado']);
             $table->string('localizacao');
             $table->foreignId('id_categoria')->constrained('categorias', 'id_categoria');
+            $table->timestamps();
         });
     }
 

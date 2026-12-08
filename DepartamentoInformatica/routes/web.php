@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\EquipamentoController;
 use App\Http\Controllers\UtilizadorController;
+use App\Http\Controllers\ReservaController;
+
 
 Route::view('/', 'welcome')->name('inicio');
 
@@ -13,7 +15,6 @@ Route::get('/equipamentos', function () {
     ]);
 })->name('equipamentos');
 
-Route::view('/reservas', 'reservas')->name('reservas');
 
 Route::middleware([
     'auth:sanctum',
@@ -36,4 +37,10 @@ Route::middleware(['auth', 'can:administrar'])->group(function () {
 
 Route::resource('categorias',
     CategoriaController::class)->except('show');
-
+Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas.index');
+Route::get('/reservas/create', [ReservaController::class, 'create'])->name('reservas.create');
+Route::post('/reservas', [ReservaController::class, 'store'])->name('reservas.store');
+Route::get('/reservas/{reserva}', [ReservaController::class, 'show'])->name('reservas.show');
+Route::get('/reservas/{reserva}/edit', [ReservaController::class, 'edit'])->name('reservas.edit');
+Route::put('/reservas/{reserva}', [ReservaController::class, 'update'])->name('reservas.update');
+Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])->name('reservas.destroy');

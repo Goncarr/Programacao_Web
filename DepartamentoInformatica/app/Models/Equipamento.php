@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 
 class Equipamento extends Model
 {
+    use HasFactory;
+
     protected $table = 'equipamentos';
     protected $primaryKey = 'id_equipamento';
     protected $fillable = ['codigo','nome','descricao','estado','localizacao','id_categoria'];

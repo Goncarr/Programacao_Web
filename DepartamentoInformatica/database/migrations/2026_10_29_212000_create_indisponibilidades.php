@@ -17,6 +17,8 @@ return new class extends Migration
             $table->date('data_fim');
             $table->string('motivo');
             $table->foreignId('id_equipamento')->constrained('equipamentos', 'id_equipamento');
+            $table->timestamps();
+
         });
     }
 

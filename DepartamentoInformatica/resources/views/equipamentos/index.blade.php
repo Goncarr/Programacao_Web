@@ -68,9 +68,7 @@
 
                         @can('gerir-equipamentos')
                             <a href="{{ route('equipamentos.edit', $equipamento) }}" class="btn btn-primary">Editar</a>
-                        @endcan
 
-                        @can('administrar')
                             <form method="POST" action="{{ route('equipamentos.destroy', $equipamento) }}"
                                   onsubmit="return confirm('Eliminar este equipamento?')">
                                 @csrf

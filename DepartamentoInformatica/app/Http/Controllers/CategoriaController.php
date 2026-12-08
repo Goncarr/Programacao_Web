@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreCategoriaRequest;
-use App\Http\Requests\UpdateCategoriaRequest;
 use App\Models\Categoria;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CategoriaController extends Controller
 {
@@ -12,7 +12,7 @@ class CategoriaController extends Controller
     {
         $categorias = Categoria::withCount('equipamentos')->orderBy('nome')->get();
 
-        return view('categorias.index', compact('categorias'));
+        return view('categorias.index', ['categorias' => $categorias]);
     }
 
     public function create()
@@ -20,37 +20,58 @@ class CategoriaController extends Controller
         return view('categorias.create');
     }
 
-    public function store(StoreCategoriaRequest $request)
+    public function store(Request $request)
     {
-        Categoria::create($request->validated());
+        $request->validate([
+            'nome' => ['required', 'string', 'max:255', 'unique:categorias,nome'],
+            'descricao' => ['required', 'string', 'max:255'],
+        ]);
 
-        return redirect()->route('categorias.index')
-            ->with('success', 'Categoria criada com sucesso.');
+        $categoria = new Categoria();
+        $categoria->nome = $request->nome;
+        $categoria->descricao = $request->descricao;
+        $categoria->save();
+
+        return redirect('/categorias')->with('success', 'Categoria criada com sucesso.');
     }
 
-    public function edit(Categoria $categoria)
+    public function edit($id)
     {
-        return view('categorias.edit', compact('categoria'));
+        $categoria = Categoria::findOrFail($id);
+
+        return view('categorias.edit', ['categoria' => $categoria]);
     }
 
-    public function update(UpdateCategoriaRequest $request, Categoria $categoria)
+    public function update(Request $request, $id)
     {
-        $categoria->update($request->validated());
+        $categoria = Categoria::findOrFail($id);
 
-        return redirect()->route('categorias.index')
-            ->with('success', 'Categoria atualizada com sucesso.');
+        $request->validate([
+            'nome' => [
+                'required', 'string', 'max:255',
+                Rule::unique('categorias', 'nome')->ignore($categoria->id_categoria, 'id_categoria'),
+            ],
+            'descricao' => ['required', 'string', 'max:255'],
+        ]);
+
+        $categoria->nome = $request->nome;
+        $categoria->descricao = $request->descricao;
+        $categoria->save();
+
+        return redirect('/categorias')->with('success', 'Categoria atualizada com sucesso.');
     }
 
-    public function destroy(Categoria $categoria)
+    public function destroy($id)
     {
+        $categoria = Categoria::findOrFail($id);
+
         if ($categoria->equipamentos()->exists()) {
-            return redirect()->route('categorias.index')
+            return redirect('/categorias')
                 ->with('error', 'Não é possível eliminar: a categoria tem equipamentos associados.');
         }
 
         $categoria->delete();
 
-        return redirect()->route('categorias.index')
-            ->with('success', 'Categoria eliminada com sucesso.');
+        return redirect('/categorias')->with('success', 'Categoria eliminada com sucesso.');
     }
 }

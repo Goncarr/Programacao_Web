@@ -26,6 +26,9 @@
                 <li class="nav-item"><a class="nav-link" href="/equipamentos">Equipamentos</a></li>
                 <li class="nav-item"><a class="nav-link" href="/reservas">Reservas</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ route('categorias.index') }}">Categorias</a></li>
+                @can('administrar')
+                    <li class="nav-item"><a class="nav-link" href="{{ route('utilizadores.index') }}">Utilizadores</a></li>
+                @endcan
                 @can('gerir-equipamentos')
                     <li class="nav-item"><a class="nav-link" href="/reservas">gerir</a></li>
                 @endcan

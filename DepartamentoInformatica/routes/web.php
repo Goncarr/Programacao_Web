@@ -21,7 +21,13 @@ Route::middleware([
 });
 
 Route::middleware(['auth', 'can:administrar'])->group(function () {
-    Route::get('/utilizadores', [UtilizadorController::class, 'index']);
+    Route::get('/utilizadores', [UtilizadorController::class, 'index'])->name('utilizadores.index');
+    Route::get('/utilizadores/create', [UtilizadorController::class, 'create'])->name('utilizadores.create');
+    Route::post('/utilizadores', [UtilizadorController::class, 'store'])->name('utilizadores.store');
+    Route::get('/utilizadores/{id}', [UtilizadorController::class, 'show'])->name('utilizadores.show');
+    Route::get('/utilizadores/{id}/edit', [UtilizadorController::class, 'edit'])->name('utilizadores.edit');
+    Route::put('/utilizadores/{id}', [UtilizadorController::class, 'update'])->name('utilizadores.update');
+    Route::delete('/utilizadores/{id}', [UtilizadorController::class, 'destroy'])->name('utilizadores.destroy');
 });
 
 

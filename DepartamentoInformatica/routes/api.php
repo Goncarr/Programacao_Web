@@ -4,7 +4,7 @@ use App\Http\Controllers\Api\CategoriaController;
 use App\Http\Controllers\Api\EmprestimoController;
 use App\Http\Controllers\Api\EquipamentoController;
 use App\Http\Controllers\Api\ReservaController;
-use App\Http\Controllers\UtilizadorController;
+use App\Http\Controllers\Api\UtilizadorController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 

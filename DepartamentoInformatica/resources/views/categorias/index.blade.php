@@ -12,9 +12,7 @@
         <p class="alerta alerta-erro">{{ session('error') }}</p>
     @endif
 
-    @can('gerir-equipamentos')
-        <p><a href="{{ route('categorias.create') }}" class="btn btn-primary">Nova Categoria</a></p>
-    @endcan
+    <p><a href="{{ route('categorias.create') }}" class="btn btn-primary">Nova Categoria</a></p>
 
     <div class="card-grid">
         @forelse ($categorias as $categoria)
@@ -24,18 +22,16 @@
                     <p class="card-text">{{ $categoria->descricao }}</p>
                     <p class="card-text text-muted">Equipamentos: {{ $categoria->equipamentos_count }}</p>
 
-                    @can('gerir-equipamentos')
-                        <div class="card-acoes">
-                            <a href="{{ route('categorias.edit', $categoria) }}" class="btn btn-primary">Editar</a>
+                    <div class="card-acoes">
+                        <a href="{{ route('categorias.edit', $categoria) }}" class="btn btn-primary">Editar</a>
 
-                            <form method="POST" action="{{ route('categorias.destroy', $categoria) }}"
-                                  onsubmit="return confirm('Eliminar esta categoria?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger">Eliminar</button>
-                            </form>
-                        </div>
-                    @endcan
+                        <form method="POST" action="{{ route('categorias.destroy', $categoria) }}"
+                              onsubmit="return confirm('Eliminar esta categoria?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger">Eliminar</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         @empty

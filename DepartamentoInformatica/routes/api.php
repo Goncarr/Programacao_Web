@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\EmprestimoController;
 use App\Http\Controllers\Api\EquipamentoController;
 use App\Http\Controllers\Api\ReservaController;
 use App\Http\Controllers\Api\UtilizadorController;
+use App\Http\Controllers\Api\IndisponibilidadeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -29,7 +30,7 @@ Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function ()
     Route::put('emprestimos/{id}', [EmprestimoController::class, 'update']);
 });
 
-// Categorias e equipamentos
+// Categorias, indisponibilidades e equipamentos
 Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {
     Route::get('categorias', [CategoriaController::class, 'index']);
     Route::get('categorias/{id}', [CategoriaController::class, 'show']);
@@ -42,6 +43,12 @@ Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function ()
     Route::delete('equipamentos/{id}', [EquipamentoController::class, 'destroy']);
     Route::post('equipamentos', [EquipamentoController::class, 'store']);
     Route::put('equipamentos/{id}', [EquipamentoController::class, 'update']);
+
+    Route::get('indisponibilidades', [IndisponibilidadeController::class, 'index']);
+    Route::get('indisponibilidades/{id}', [IndisponibilidadeController::class, 'show']);
+    Route::delete('indisponibilidades/{id}', [IndisponibilidadeController::class, 'destroy']);
+    Route::post('indisponibilidades', [IndisponibilidadeController::class, 'store']);
+    Route::put('indisponibilidades/{id}', [IndisponibilidadeController::class, 'update']);
 });
 
 

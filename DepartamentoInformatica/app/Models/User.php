@@ -71,4 +71,19 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Gestores e administradores podem gerir tudo (CRUD completo).
+     * Usado na ReservaPolicy e nos controllers para não repetir a mesma condição.
+     */
+    public function eGestor(): bool
+    {
+        return in_array($this->role, ['Gestor', 'Administrador'], true);
+    }
+
+    /** Reservas feitas por este utilizador */
+    public function reservas()
+    {
+        return $this->hasMany(Reserva::class, 'user_id', 'id_utilizador');
+    }
 }

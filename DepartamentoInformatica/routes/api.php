@@ -14,11 +14,19 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
-Route::get('/reservas', [ReservaController::class, 'index'])->name('api.reservas.index');
-Route::post('/reservas', [ReservaController::class, 'store'])->name('api.reservas.store');
-Route::get('/reservas/{reserva}', [ReservaController::class, 'show'])->name('api.reservas.show');
-Route::match(['put', 'patch'], '/reservas/{reserva}', [ReservaController::class, 'update'])->name('api.reservas.update');
-Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])->name('api.reservas.destroy');
+// Reservas na API: mesmas regras da parte web (ReservaPolicy)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/reservas', [ReservaController::class, 'index'])
+        ->middleware('can:viewAny,App\Models\Reserva')->name('api.reservas.index');
+    Route::post('/reservas', [ReservaController::class, 'store'])
+        ->middleware('can:create,App\Models\Reserva')->name('api.reservas.store');
+    Route::get('/reservas/{reserva}', [ReservaController::class, 'show'])
+        ->middleware('can:view,reserva')->name('api.reservas.show');
+    Route::match(['put', 'patch'], '/reservas/{reserva}', [ReservaController::class, 'update'])
+        ->middleware('can:update,reserva')->name('api.reservas.update');
+    Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])
+        ->middleware('can:delete,reserva')->name('api.reservas.destroy');
+});
 
 
 Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {

@@ -4,8 +4,11 @@
 
 @section('content')
     <div class="page-header">
-        <h1>Reservas</h1>
-        <a href="{{ route('reservas.create') }}" class="btn btn-primary">+ Nova reserva</a>
+        {{-- O gestor vê todas as reservas; o utilizador só as suas (ver ReservaController@index) --}}
+        <h1>{{ auth()->user()->eGestor() ? 'Reservas' : 'As minhas reservas' }}</h1>
+        @can('create', App\Models\Reserva::class)
+            <a href="{{ route('reservas.create') }}" class="btn btn-primary">+ Nova reserva</a>
+        @endcan
     </div>
 
     @if (session('sucesso'))
@@ -33,14 +36,19 @@
                     <td>{{ $r->utilizador?->name }}</td>
                     <td>{{ $r->equipamentos->pluck('nome')->join(', ') ?: '—' }}</td>
                     <td class="text-right actions">
-                        <a href="{{ route('reservas.edit', $r) }}" class="btn btn-secondary btn-sm">Editar</a>
+                        @can('update', $r)
+                            <a href="{{ route('reservas.edit', $r) }}" class="btn btn-secondary btn-sm">Editar</a>
+                        @endcan
 
-                        <form action="{{ route('reservas.destroy', $r) }}" method="POST"
-                              onsubmit="return confirm('Apagar esta reserva?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger btn-sm">Apagar</button>
-                        </form>
+                        {{-- Apagar: só gestores e administradores (ReservaPolicy@delete) --}}
+                        @can('delete', $r)
+                            <form action="{{ route('reservas.destroy', $r) }}" method="POST"
+                                  onsubmit="return confirm('Apagar esta reserva?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-sm">Apagar</button>
+                            </form>
+                        @endcan
                     </td>
                 </tr>
             @empty

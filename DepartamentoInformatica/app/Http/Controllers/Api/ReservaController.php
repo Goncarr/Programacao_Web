@@ -10,9 +10,14 @@ class ReservaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Reserva::with(['utilizador', 'emprestimo'])->get();
+        $user = $request->user();
+
+        // O gestor vê todas; o utilizador normal só as suas
+        return Reserva::with(['utilizador', 'emprestimo'])
+            ->when(! $user->eGestor(), fn ($q) => $q->where('user_id', $user->id_utilizador))
+            ->get();
 
     }
 
@@ -29,6 +34,7 @@ class ReservaController extends Controller
      */
     public function store(Request $request)
     {
+        $this->forcarDonoSeNaoForGestor($request);
         $dados = $request->validate($this->regras());
         $reserva = Reserva::create($dados);
 
@@ -56,6 +62,7 @@ class ReservaController extends Controller
      */
     public function update(Request $request, Reserva $reserva)
     {
+        $this->forcarDonoSeNaoForGestor($request);
         $dados = $request->validate($this->regras(parcial: true));
         $reserva->update($dados);
 
@@ -71,6 +78,16 @@ class ReservaController extends Controller
 
         return response()->noContent();
     }
+    /** O utilizador normal só cria/edita reservas em seu nome (ignora o user_id enviado). */
+    private function forcarDonoSeNaoForGestor(Request $request): void
+    {
+        $user = $request->user();
+
+        if (! $user->eGestor()) {
+            $request->merge(['user_id' => $user->id_utilizador]);
+        }
+    }
+
     private  function regras($parcial = false):array{
         $req = $parcial ? "sometimes":"required";
         return [

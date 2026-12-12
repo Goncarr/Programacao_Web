@@ -31,12 +31,23 @@ Route::middleware(['auth', 'can:administrar'])->group(function () {
 });
 
 
-Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas.index');
-Route::get('/reservas/create', [ReservaController::class, 'create'])->name('reservas.create');
-Route::post('/reservas', [ReservaController::class, 'store'])->name('reservas.store');
-Route::get('/reservas/{reserva}/edit', [ReservaController::class, 'edit'])->name('reservas.edit');
-Route::put('/reservas/{reserva}', [ReservaController::class, 'update'])->name('reservas.update');
-Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])->name('reservas.destroy');
+// Reservas: é preciso login. As permissões de cada operação estão em app/Policies/ReservaPolicy.php
+//  - Utilizador: vê, cria e edita as SUAS reservas (não apaga)
+//  - Gestor/Administrador: CRUD completo sobre todas as reservas
+Route::middleware('auth')->group(function () {
+    Route::get('/reservas', [ReservaController::class, 'index'])
+        ->middleware('can:viewAny,App\Models\Reserva')->name('reservas.index');
+    Route::get('/reservas/create', [ReservaController::class, 'create'])
+        ->middleware('can:create,App\Models\Reserva')->name('reservas.create');
+    Route::post('/reservas', [ReservaController::class, 'store'])
+        ->middleware('can:create,App\Models\Reserva')->name('reservas.store');
+    Route::get('/reservas/{reserva}/edit', [ReservaController::class, 'edit'])
+        ->middleware('can:update,reserva')->name('reservas.edit');
+    Route::put('/reservas/{reserva}', [ReservaController::class, 'update'])
+        ->middleware('can:update,reserva')->name('reservas.update');
+    Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])
+        ->middleware('can:delete,reserva')->name('reservas.destroy');
+});
 
 
 Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {

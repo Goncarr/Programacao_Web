@@ -29,9 +29,6 @@
                 @can('administrar')
                     <li class="nav-item"><a class="nav-link" href="{{ route('utilizadores.index') }}">Utilizadores</a></li>
                 @endcan
-                @can('gerir-equipamentos')
-                    <li class="nav-item"><a class="nav-link" href="/reservas">gerir</a></li>
-                @endcan
                 <li class="nav-item">
                     <a class="nav-link" href="/login">Login</a>
                     <span class="nav-separator">|</span>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Validation\Rule;
 use App\Models\Emprestimo;
 use App\Models\Equipamento;
 use App\Models\Indisponibilidade;
@@ -30,6 +31,12 @@ class ReservaController extends Controller
     public function store(Request $request)
     {
         $dados = $request->validate($this->regras(), $this->mensagens());
+        // Utilizador normal: a reserva fica sempre em nome dele
+        if (! $request->user()->can('gerir-equipamentos')) {
+            $dados['user_id'] = $request->user()->id_utilizador;
+        }
+        $dados['aprovado'] = false; // começa sempre pendente
+
         $this->verificarDisponibilidade($dados);
 
         DB::transaction(function () use ($dados) {
@@ -145,5 +152,12 @@ class ReservaController extends Controller
             'data_inicio.after_or_equal' => 'A reserva não pode começar numa data passada.',
             'data_fim.after_or_equal'    => 'A data de fim tem de ser igual ou posterior à data de início.',
         ];
+    }
+
+    public function aprovar(Reserva $reserva)
+    {
+        $reserva->update(['aprovado' => true]);
+
+        return redirect()->route('reservas.index')->with('sucesso', 'Reserva aprovada.');
     }
 }

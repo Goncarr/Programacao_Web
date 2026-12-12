@@ -4,11 +4,12 @@
 
 @section('content')
     <div class="page-header">
-        {{-- O gestor vê todas as reservas; o utilizador só as suas (ver ReservaController@index) --}}
-        <h1>{{ auth()->user()->eGestor() ? 'Reservas' : 'As minhas reservas' }}</h1>
-        @can('create', App\Models\Reserva::class)
+        <h1>Reservas</h1>
+
+        {{-- Só quem tem login pode pedir uma reserva --}}
+        @auth
             <a href="{{ route('reservas.create') }}" class="btn btn-primary">+ Nova reserva</a>
-        @endcan
+        @endauth
     </div>
 
     @if (session('sucesso'))
@@ -24,6 +25,7 @@
                 <th>Fim</th>
                 <th>Utilizador</th>
                 <th>Equipamentos</th>
+                <th>Estado</th>
                 <th class="text-right">Ações</th>
             </tr>
             </thead>
@@ -35,13 +37,21 @@
                     <td>{{ $r->data_fim->format('d/m/Y') }}</td>
                     <td>{{ $r->utilizador?->name }}</td>
                     <td>{{ $r->equipamentos->pluck('nome')->join(', ') ?: '—' }}</td>
+                    <td>{{ $r->aprovado ? 'Aprovada' : 'Pendente' }}</td>
                     <td class="text-right actions">
-                        @can('update', $r)
-                            <a href="{{ route('reservas.edit', $r) }}" class="btn btn-secondary btn-sm">Editar</a>
-                        @endcan
+                        {{-- Aprovar, editar e apagar: só Gestor ou Administrador --}}
+                        @can('gerir-equipamentos')
+                            {{-- O botão Aprovar só aparece nas reservas ainda pendentes --}}
+                            @unless ($r->aprovado)
+                                <form action="{{ route('reservas.aprovar', $r) }}" method="POST">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn btn-primary btn-sm">Aprovar</button>
+                                </form>
+                            @endunless
 
-                        {{-- Apagar: só gestores e administradores (ReservaPolicy@delete) --}}
-                        @can('delete', $r)
+                            <a href="{{ route('reservas.edit', $r) }}" class="btn btn-secondary btn-sm">Editar</a>
+
                             <form action="{{ route('reservas.destroy', $r) }}" method="POST"
                                   onsubmit="return confirm('Apagar esta reserva?')">
                                 @csrf
@@ -53,7 +63,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="empty">Ainda não há reservas.</td>
+                    <td colspan="7" class="empty">Ainda não há reservas.</td>
                 </tr>
             @endforelse
             </tbody>

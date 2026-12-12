@@ -14,8 +14,8 @@ class Reserva extends Model
     protected $fillable = ['id_emprestimo', 'user_id', 'data_inicio', 'data_fim', 'aprovado'];
 
     protected $casts = [
-        'data_inicio' => 'date',
-        'data_fim'    => 'date',
+        'data_inicio' => 'date:Y-m-d',
+        'data_fim'    => 'date:Y-m-d',
         'aprovado'    => 'boolean',
     ];
 

@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 use App\Models\Reserva;
-use App\Models\Emprestimo;
 use App\Models\User;
 use App\Models\Equipamento;
 use Illuminate\Database\Seeder;
@@ -15,12 +14,10 @@ class ReservasSeeder extends Seeder
     public function run(): void
     {
         $users = User::all();
-        $emprestimos = Emprestimo::all();
         $equipamentos = Equipamento::all();
 
         Reserva::factory(15)
             ->recycle($users)
-            ->recycle($emprestimos)
             ->create()
             ->each(function ($reserva) use ($equipamentos) {
                 $reserva->equipamentos()->attach(

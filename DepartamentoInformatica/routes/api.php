@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Api\CategoriaController;
 use App\Http\Controllers\Api\EmprestimoController;
-use App\Http\Controllers\Api\EquipamentoController;
 use App\Http\Controllers\Api\ReservaController;
 use App\Http\Controllers\Api\UtilizadorController;
 use Illuminate\Http\Request;
@@ -14,18 +13,18 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
-// Reservas na API: mesmas regras da parte web (ReservaPolicy)
+Route::apiResource('categorias', CategoriaController::class)->names('api.categorias');
+
+// Reservas na API: é preciso login (token Sanctum)
+//  - Utilizador: vê, cria e edita as SUAS reservas (verificado no controller)
+//  - Gestor/Administrador: vê e gere todas; só eles podem apagar
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/reservas', [ReservaController::class, 'index'])
-        ->middleware('can:viewAny,App\Models\Reserva')->name('api.reservas.index');
-    Route::post('/reservas', [ReservaController::class, 'store'])
-        ->middleware('can:create,App\Models\Reserva')->name('api.reservas.store');
-    Route::get('/reservas/{reserva}', [ReservaController::class, 'show'])
-        ->middleware('can:view,reserva')->name('api.reservas.show');
-    Route::match(['put', 'patch'], '/reservas/{reserva}', [ReservaController::class, 'update'])
-        ->middleware('can:update,reserva')->name('api.reservas.update');
-    Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])
-        ->middleware('can:delete,reserva')->name('api.reservas.destroy');
+    Route::get('/reservas', [ReservaController::class, 'index']);
+    Route::get('/reservas/{id}', [ReservaController::class, 'show']);
+    Route::post('/reservas', [ReservaController::class, 'store']);
+    Route::put('/reservas/{id}', [ReservaController::class, 'update']);
+    Route::delete('/reservas/{id}', [ReservaController::class, 'destroy'])
+        ->middleware('can:gerir-equipamentos');
 });
 
 
@@ -35,21 +34,6 @@ Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function ()
     Route::delete('emprestimos/{id}', [EmprestimoController::class, 'destroy']);
     Route::post('emprestimos', [EmprestimoController::class, 'store']);
     Route::put('emprestimos/{id}', [EmprestimoController::class, 'update']);
-});
-
-// Categorias e equipamentos
-Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {
-    Route::get('categorias', [CategoriaController::class, 'index']);
-    Route::get('categorias/{id}', [CategoriaController::class, 'show']);
-    Route::delete('categorias/{id}', [CategoriaController::class, 'destroy']);
-    Route::post('categorias', [CategoriaController::class, 'store']);
-    Route::put('categorias/{id}', [CategoriaController::class, 'update']);
-
-    Route::get('equipamentos', [EquipamentoController::class, 'index']);
-    Route::get('equipamentos/{id}', [EquipamentoController::class, 'show']);
-    Route::delete('equipamentos/{id}', [EquipamentoController::class, 'destroy']);
-    Route::post('equipamentos', [EquipamentoController::class, 'store']);
-    Route::put('equipamentos/{id}', [EquipamentoController::class, 'update']);
 });
 
 

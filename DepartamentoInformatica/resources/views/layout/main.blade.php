@@ -12,30 +12,53 @@
 
 <header class="site-header">
     <nav class="navbar container">
-        <a class="navbar-brand" href="/">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo" class="logo-img">
+        {{-- Logotipo da Universidade dos Açores (volta à página inicial) --}}
+        <a class="navbar-brand" href="{{ route('inicio') }}">
+            <img src="{{ asset('images/logo.png') }}" alt="Universidade dos Açores" class="logo-img">
         </a>
 
-        <button class="navbar-toggler" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
-            &#9776;
-        </button>
-
-        <div class="navbar-menu" id="menu">
+        {{-- Sem sessão: só o logotipo e Login | Registar --}}
+        @guest
             <ul class="navbar-nav">
-                <li class="nav-item"><a class="nav-link" href="/">Início</a></li>
-                <li class="nav-item"><a class="nav-link" href="/equipamentos">Equipamentos</a></li>
-                <li class="nav-item"><a class="nav-link" href="/reservas">Reservas</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ route('categorias.index') }}">Categorias</a></li>
-                @can('administrar')
-                    <li class="nav-item"><a class="nav-link" href="{{ route('utilizadores.index') }}">Utilizadores</a></li>
-                @endcan
                 <li class="nav-item">
-                    <a class="nav-link" href="/login">Login</a>
+                    <a class="nav-link" href="{{ route('login') }}">Login</a>
                     <span class="nav-separator">|</span>
-                    <a class="nav-link" href="/register">Registar</a>
+                    <a class="nav-link" href="{{ route('register') }}">Registar</a>
                 </li>
             </ul>
-        </div>
+        @endguest
+
+        {{-- Com sessão (Utilizador, Gestor ou Administrador): menu completo --}}
+        @auth
+            <button class="navbar-toggler" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
+                &#9776;
+            </button>
+
+            <div class="navbar-menu" id="menu">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="{{ route('inicio') }}">Início</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('equipamentos.index') }}">Equipamentos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('reservas.index') }}">Reservas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('categorias.index') }}">Categorias</a></li>
+                    @can('administrar')
+                        <li class="nav-item"><a class="nav-link" href="{{ route('utilizadores.index') }}">Utilizadores</a></li>
+                    @endcan
+                    @can('gerir-equipamentos')
+                        <li class="nav-item"><a class="nav-link" href="{{ route('emprestimos.index') }}">Empréstimos</a></li>
+                    @endcan
+
+                    {{-- Nome do utilizador + Sair (rota POST "logout" do Fortify) --}}
+                    <li class="nav-item">
+                        <span class="nav-utilizador">{{ auth()->user()->name }}</span>
+                        <span class="nav-separator">|</span>
+                        <form method="POST" action="{{ route('logout') }}" class="nav-logout">
+                            @csrf
+                            <button type="submit" class="nav-link">Sair</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        @endauth
     </nav>
 </header>
 
@@ -47,8 +70,9 @@
     &copy; {{ date('Y') }} Partilha de Equipamentos
 </footer>
 
+@auth
 <script>
-    // Mobile menu toggle (replaces Bootstrap JS)
+    // Abrir/fechar o menu em ecrãs pequenos
     const toggler = document.querySelector('.navbar-toggler');
     const menu = document.getElementById('menu');
     toggler.addEventListener('click', () => {
@@ -56,5 +80,6 @@
         toggler.setAttribute('aria-expanded', open);
     });
 </script>
+@endauth
 </body>
 </html>

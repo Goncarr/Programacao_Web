@@ -14,9 +14,13 @@ use Illuminate\Validation\ValidationException;
 
 class ReservaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $user = $request->user();
+
+        // O gestor vê todas as reservas; o utilizador normal só vê as suas
         $reservas = Reserva::with(['utilizador', 'emprestimo', 'equipamentos'])
+            ->when(! $user->eGestor(), fn ($q) => $q->where('user_id', $user->id_utilizador))
             ->orderBy('data_inicio')
             ->get();
 
@@ -30,6 +34,7 @@ class ReservaController extends Controller
 
     public function store(Request $request)
     {
+        $this->forcarDonoSeNaoForGestor($request);
         $dados = $request->validate($this->regras(), $this->mensagens());
         // Utilizador normal: a reserva fica sempre em nome dele
         if (! $request->user()->can('gerir-equipamentos')) {
@@ -58,6 +63,7 @@ class ReservaController extends Controller
 
     public function update(Request $request, Reserva $reserva)
     {
+        $this->forcarDonoSeNaoForGestor($request);
         $dados = $request->validate($this->regras(), $this->mensagens());
         $this->verificarDisponibilidade($dados, $reserva);
 
@@ -126,11 +132,28 @@ class ReservaController extends Controller
         }
     }
 
+    /**
+     * Um utilizador normal só pode fazer/editar reservas em seu nome.
+     * Mesmo que alguém altere o formulário no browser e envie outro user_id,
+     * aqui é substituído pelo id de quem tem a sessão iniciada.
+     */
+    private function forcarDonoSeNaoForGestor(Request $request): void
+    {
+        $user = $request->user();
+
+        if (! $user->eGestor()) {
+            $request->merge(['user_id' => $user->id_utilizador]);
+        }
+    }
+
     private function dadosFormulario(Reserva $reserva): array
     {
+        $user = auth()->user();
+
         return [
             'reserva'      => $reserva,
-            'utilizadores' => User::all(),
+            // Só o gestor escolhe o utilizador; para os outros a lista vem vazia
+            'utilizadores' => $user->eGestor() ? User::orderBy('name')->get() : collect(),
             'equipamentos' => Equipamento::all(),
         ];
     }

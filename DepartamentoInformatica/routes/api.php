@@ -15,11 +15,17 @@ Route::get('/user', function (Request $request) {
 
 Route::apiResource('categorias', CategoriaController::class)->names('api.categorias');
 
-Route::get('/reservas', [ReservaController::class, 'index']);
-Route::get('/reservas/{id}', [ReservaController::class, 'show']);
-Route::post('/reservas', [ReservaController::class, 'store']);
-Route::put('/reservas/{id}', [ReservaController::class, 'update']);
-Route::delete('/reservas/{id}', [ReservaController::class, 'destroy']);
+// Reservas na API: é preciso login (token Sanctum)
+//  - Utilizador: vê, cria e edita as SUAS reservas (verificado no controller)
+//  - Gestor/Administrador: vê e gere todas; só eles podem apagar
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/reservas', [ReservaController::class, 'index']);
+    Route::get('/reservas/{id}', [ReservaController::class, 'show']);
+    Route::post('/reservas', [ReservaController::class, 'store']);
+    Route::put('/reservas/{id}', [ReservaController::class, 'update']);
+    Route::delete('/reservas/{id}', [ReservaController::class, 'destroy'])
+        ->middleware('can:gerir-equipamentos');
+});
 
 
 Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {

@@ -26,15 +26,24 @@
 
 <div class="form-group">
     <label for="user_id">Utilizador</label>
-    <select id="user_id" name="user_id" class="form-control">
-        <option value="">-- escolher --</option>
-        @foreach ($utilizadores as $u)
-            <option value="{{ $u->id_utilizador }}"
-                @selected(old('user_id', $reserva->user_id) == $u->id_utilizador)>
-                {{ $u->name }}
-            </option>
-        @endforeach
-    </select>
+
+    @can('gerir-equipamentos')
+        {{-- Gestor/Administrador: pode escolher qualquer utilizador --}}
+        <select id="user_id" name="user_id" class="form-control">
+            <option value="">-- escolher --</option>
+            @foreach ($utilizadores as $u)
+                <option value="{{ $u->id_utilizador }}"
+                    @selected(old('user_id', $reserva->user_id) == $u->id_utilizador)>
+                    {{ $u->name }}
+                </option>
+            @endforeach
+        </select>
+    @else
+        {{-- Utilizador normal: a reserva fica sempre em nome dele --}}
+        <input type="text" id="user_id" class="form-control" value="{{ auth()->user()->name }}" disabled>
+        <input type="hidden" name="user_id" value="{{ auth()->user()->id_utilizador }}">
+    @endcan
+
     @error('user_id')
     <small class="erro">{{ $message }}</small>
     @enderror

@@ -30,6 +30,13 @@ class ReservaController extends Controller
     public function store(Request $request)
     {
         $dados = $request->validate($this->regras(), $this->mensagens());
+
+        // Utilizador normal: a reserva fica sempre em nome dele
+        if (! $request->user()->can('gerir-equipamentos')) {
+            $dados['user_id'] = $request->user()->id_utilizador;
+        }
+        $dados['aprovado'] = false; // começa sempre pendente
+
         $this->verificarDisponibilidade($dados);
 
         DB::transaction(function () use ($dados) {
@@ -52,6 +59,14 @@ class ReservaController extends Controller
     public function update(Request $request, Reserva $reserva)
     {
         $dados = $request->validate($this->regras(), $this->mensagens());
+
+        // Utilizador normal: não pode passar a reserva para outra pessoa
+        // e, se alterar a reserva, ela volta a ficar pendente
+        if (! $request->user()->can('gerir-equipamentos')) {
+            $dados['user_id'] = $request->user()->id_utilizador;
+            $dados['aprovado'] = false;
+        }
+
         $this->verificarDisponibilidade($dados, $reserva);
 
         DB::transaction(function () use ($dados, $reserva) {
@@ -75,6 +90,16 @@ class ReservaController extends Controller
         });
 
         return redirect()->route('reservas.index')->with('sucesso', 'Reserva apagada.');
+    }
+
+    /**
+     * Aprova uma reserva (a rota só deixa passar Gestor ou Administrador).
+     */
+    public function aprovar(Reserva $reserva)
+    {
+        $reserva->update(['aprovado' => true]);
+
+        return redirect()->route('reservas.index')->with('sucesso', 'Reserva aprovada.');
     }
 
     /**
@@ -122,7 +147,7 @@ class ReservaController extends Controller
     private function dadosFormulario(Reserva $reserva): array
     {
         return [
-            'reserva'      => $reserva,
+            'reserva' => $reserva,
             'utilizadores' => User::all(),
             'equipamentos' => Equipamento::all(),
         ];
@@ -131,10 +156,10 @@ class ReservaController extends Controller
     private function regras(): array
     {
         return [
-            'data_inicio'    => ['required', 'date', 'after_or_equal:today'],
-            'data_fim'       => ['required', 'date', 'after_or_equal:data_inicio'],
-            'user_id'        => ['required', 'exists:users,id_utilizador'],
-            'equipamentos'   => ['required', 'array', 'min:1'],
+            'data_inicio' => ['required', 'date', 'after_or_equal:today'],
+            'data_fim' => ['required', 'date', 'after_or_equal:data_inicio'],
+            'user_id' => ['required', 'exists:users,id_utilizador'],
+            'equipamentos' => ['required', 'array', 'min:1'],
             'equipamentos.*' => ['exists:equipamentos,id_equipamento'],
         ];
     }
@@ -143,7 +168,7 @@ class ReservaController extends Controller
     {
         return [
             'data_inicio.after_or_equal' => 'A reserva não pode começar numa data passada.',
-            'data_fim.after_or_equal'    => 'A data de fim tem de ser igual ou posterior à data de início.',
+            'data_fim.after_or_equal' => 'A data de fim tem de ser igual ou posterior à data de início.',
         ];
     }
 }

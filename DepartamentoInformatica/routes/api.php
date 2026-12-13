@@ -1,19 +1,36 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoriaController;
 use App\Http\Controllers\Api\EmprestimoController;
+use App\Http\Controllers\Api\EquipamentoController;
 use App\Http\Controllers\Api\ReservaController;
 use App\Http\Controllers\Api\UtilizadorController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
+// Login na API: devolve um token Sanctum (não precisa de token)
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
 
-Route::apiResource('categorias', CategoriaController::class)->names('api.categorias');
+// Categorias e equipamentos na API: consultar com token; criar, editar e apagar só Gestor ou Administrador
+Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResource('categorias', CategoriaController::class)->only(['index', 'show'])->names('api.categorias');
+    Route::get('equipamentos', [EquipamentoController::class, 'index']);
+    Route::get('equipamentos/{id}', [EquipamentoController::class, 'show']);
+});
+Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {
+    Route::apiResource('categorias', CategoriaController::class)->except(['index', 'show'])->names('api.categorias');
+    Route::post('equipamentos', [EquipamentoController::class, 'store']);
+    Route::put('equipamentos/{id}', [EquipamentoController::class, 'update']);
+    Route::delete('equipamentos/{id}', [EquipamentoController::class, 'destroy']);
+});
 
 // Reservas na API: é preciso login (token Sanctum)
 //  - Utilizador: vê, cria e edita as SUAS reservas (verificado no controller)

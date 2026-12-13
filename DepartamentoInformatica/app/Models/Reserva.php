@@ -13,10 +13,15 @@ class Reserva extends Model
     protected $primaryKey = 'id_reserva';
     protected $fillable = ['id_emprestimo', 'user_id', 'data_inicio', 'data_fim', 'aprovado'];
 
+    // Valor por defeito: uma reserva nova começa sempre pendente
+    protected $attributes = [
+        'aprovado' => false,
+    ];
+
     protected $casts = [
         'data_inicio' => 'date:Y-m-d',
-        'data_fim'    => 'date:Y-m-d',
-        'aprovado'    => 'boolean',
+        'data_fim' => 'date:Y-m-d',
+        'aprovado' => 'boolean',
     ];
 
     public function utilizador()

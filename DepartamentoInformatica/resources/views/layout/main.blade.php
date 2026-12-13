@@ -72,15 +72,15 @@
 </footer>
 
 @auth
-<script>
-    // Abrir/fechar o menu em ecrãs pequenos
-    const toggler = document.querySelector('.navbar-toggler');
-    const menu = document.getElementById('menu');
-    toggler.addEventListener('click', () => {
-        const open = menu.classList.toggle('open');
-        toggler.setAttribute('aria-expanded', open);
-    });
-</script>
+    <script>
+        // Abrir/fechar o menu em ecrãs pequenos
+        const toggler = document.querySelector('.navbar-toggler');
+        const menu = document.getElementById('menu');
+        toggler.addEventListener('click', () => {
+            const open = menu.classList.toggle('open');
+            toggler.setAttribute('aria-expanded', open);
+        });
+    </script>
 @endauth
 </body>
 </html>

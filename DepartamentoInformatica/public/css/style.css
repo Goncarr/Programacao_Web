@@ -595,3 +595,126 @@ button:focus-visible {
     display: inline-flex;
     align-items: center;
 }
+
+/* ---------- Página inicial: texto + caixa de login ---------- */
+.inicio-grelha {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+@media (min-width: 900px) {
+    .inicio-grelha { grid-template-columns: 2fr 1fr; }
+}
+
+.login-card { height: auto; border-top: 4px solid var(--color-primary); }
+.login-card .card-body .btn { margin-top: 0; }
+.login-card form { margin: 0; }
+.btn-bloco { display: block; width: 100%; margin-top: .75rem; text-align: center; }
+.lembrar { display: flex; align-items: center; gap: .4rem; font-size: .95rem; }
+.login-links {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    margin: 1rem 0 0;
+    font-size: .9rem;
+}
+.login-atalhos {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+.login-atalhos .btn { text-align: center; }
+
+/* Botão "Sair" no menu (é um <button> dentro de um form, mas parece um link) */
+.nav-logout { margin: 0; }
+.nav-logout button {
+    font: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+.nav-utilizador { color: #fff; padding: .5rem .25rem .5rem .75rem; }
+
+/* ---------- Página inicial: o que cada perfil pode fazer ---------- */
+/* height: auto porque .card tem height: 100% (senão o footer fica a meio da página) */
+.funcoes-card { height: auto; }
+.funcoes-card ul { margin-bottom: 0; }
+
+/* ---------- Dashboard do Administrador ---------- */
+.dash-titulo { margin: 2rem 0 1rem; font-size: 1.5rem; }
+.dash-subtitulo { margin-top: 1.5rem; font-size: 1.1rem; }
+
+/* Caixas com os números principais */
+.dash-numeros {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+@media (min-width: 768px) { .dash-numeros { grid-template-columns: repeat(4, 1fr); } }
+
+.dash-numero {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.25rem;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius);
+}
+.dash-numero.dash-alerta { border-left-color: var(--color-danger); }
+.dash-valor { font-size: 1.8rem; font-weight: 600; line-height: 1.2; }
+.dash-rotulo { color: var(--color-muted); font-size: .9rem; }
+
+/* Duas colunas em ecrãs grandes */
+.dash-grelha {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+@media (min-width: 992px) { .dash-grelha { grid-template-columns: 1fr 1fr; } }
+
+/* height: auto porque .card tem height: 100% */
+.dash-card { height: auto; margin-bottom: 1.5rem; }
+.dash-grelha .dash-card { margin-bottom: 0; }
+
+/* Barras horizontais simples */
+.dash-barra-linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: .75rem;
+    font-size: .95rem;
+}
+.dash-barra {
+    height: 10px;
+    background: #e9ecef;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.dash-barra div { height: 100%; background: var(--color-primary); border-radius: 999px; }
+.dash-barra-pendente div { background: #d99a00; }
+
+.dash-link { margin: 1rem 0 0; }
+
+/* Lista de utilizadores que abre e fecha */
+.dash-utilizador {
+    border-top: 1px solid var(--color-border);
+    padding: .75rem 0;
+}
+.dash-utilizador summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+.dash-utilizador summary .text-muted { font-weight: 400; }
+.dash-utilizador-contagens { display: flex; flex-wrap: wrap; gap: .4rem; }
+.dash-utilizador[open] summary { margin-bottom: .75rem; }
+.dash-sem-reservas { margin: 0; }

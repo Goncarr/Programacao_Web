@@ -14,7 +14,8 @@ class ReservaTest extends TestCase
 {
     use DatabaseTransactions;   // desfaz tudo no fim de cada teste
 
-    private User $utilizador;
+    private User $utilizador;   // perfil "Utilizador" (dono das reservas dos testes)
+    private User $gestor;       // perfil "Gestor" (CRUD completo)
     private Equipamento $equipamento;
 
     protected function setUp(): void
@@ -23,8 +24,13 @@ class ReservaTest extends TestCase
 
         $this->withoutVite();
 
-        $this->utilizador  = User::factory()->create();
+        $this->utilizador  = User::factory()->create(['role' => 'Utilizador']);
+        $this->gestor      = User::factory()->create(['role' => 'Gestor']);
         $this->equipamento = Equipamento::factory()->create();
+
+        // Por defeito os testes correm com o gestor autenticado (pode fazer tudo).
+        // Os testes de permissões no fim do ficheiro mudam de utilizador com actingAs().
+        $this->actingAs($this->gestor);
     }
 
     /** Devolve a data daqui a $dias dias (negativo = no passado), no formato Y-m-d */
@@ -267,5 +273,141 @@ class ReservaTest extends TestCase
             'data_inicio' => $this->dia(12),
             'data_fim'    => $this->dia(13),
         ]))->assertSessionHasNoErrors();
+    }
+
+    /* =====================================================================
+     *  Permissões por perfil (Gates em AppServiceProvider)
+     * ===================================================================== */
+
+    /** Sem login, as páginas das reservas mandam para o login */
+    public function test_sem_login_vai_para_o_login(): void
+    {
+        auth()->logout();
+
+        $this->get(route('reservas.index'))->assertRedirect(route('login'));
+        $this->get(route('reservas.create'))->assertRedirect(route('login'));
+        $this->post(route('reservas.store'), $this->dados())->assertRedirect(route('login'));
+    }
+
+    /** O utilizador normal só vê as suas reservas na lista */
+    public function test_utilizador_so_ve_as_suas_reservas(): void
+    {
+        $minha = $this->criarReserva();
+
+        $outro = User::factory()->create(['role' => 'Utilizador']);
+        $doOutro = $this->criarReserva([
+            'user_id'     => $outro->id_utilizador,
+            'data_inicio' => $this->dia(30),
+            'data_fim'    => $this->dia(31),
+        ]);
+
+        $this->actingAs($this->utilizador)
+            ->get(route('reservas.index'))
+            ->assertOk()
+            ->assertSee($minha->data_inicio->format('d/m/Y'))
+            ->assertDontSee($doOutro->data_inicio->format('d/m/Y'))
+            ->assertDontSee('Apagar');
+    }
+
+    /** O utilizador normal cria reservas, mas sempre em seu nome */
+    public function test_utilizador_cria_reserva_sempre_para_si(): void
+    {
+        $outro = User::factory()->create(['role' => 'Utilizador']);
+
+        // Tenta fazer a reserva em nome de outra pessoa
+        $this->actingAs($this->utilizador)
+            ->post(route('reservas.store'), $this->dados(['user_id' => $outro->id_utilizador]))
+            ->assertRedirect(route('reservas.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('reservas', ['user_id' => $this->utilizador->id_utilizador]);
+        $this->assertDatabaseMissing('reservas', ['user_id' => $outro->id_utilizador]);
+    }
+
+    /** O utilizador normal edita as suas reservas */
+    /** Editar reservas é só para gestores/administradores (o utilizador pede ao gestor) */
+    public function test_utilizador_nao_edita_a_sua_reserva(): void
+    {
+        $reserva = $this->criarReserva();
+
+        $this->actingAs($this->utilizador)
+            ->get(route('reservas.edit', $reserva))
+            ->assertForbidden();
+
+        $this->actingAs($this->utilizador)
+            ->put(route('reservas.update', $reserva), $this->dados(['data_fim' => $this->dia(15)]))
+            ->assertForbidden();
+    }
+
+    /** O utilizador normal NÃO edita reservas de outras pessoas */
+    public function test_utilizador_nao_edita_reserva_de_outro(): void
+    {
+        $outro = User::factory()->create(['role' => 'Utilizador']);
+        $reserva = $this->criarReserva(['user_id' => $outro->id_utilizador]);
+
+        $this->actingAs($this->utilizador)
+            ->get(route('reservas.edit', $reserva))
+            ->assertForbidden();
+
+        $this->actingAs($this->utilizador)
+            ->put(route('reservas.update', $reserva), $this->dados(['data_fim' => $this->dia(15)]))
+            ->assertForbidden();
+    }
+
+    /** O utilizador normal NÃO apaga reservas (nem as suas) */
+    public function test_utilizador_nao_apaga_reserva(): void
+    {
+        $reserva = $this->criarReserva();
+
+        $this->actingAs($this->utilizador)
+            ->delete(route('reservas.destroy', $reserva))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('reservas', ['id_reserva' => $reserva->id_reserva]);
+    }
+
+    /** O gestor vê todas as reservas, incluindo as de outros utilizadores */
+    public function test_gestor_ve_todas_as_reservas(): void
+    {
+        $reserva = $this->criarReserva();   // pertence a $this->utilizador
+
+        $this->actingAs($this->gestor)
+            ->get(route('reservas.index'))
+            ->assertOk()
+            ->assertSee(route('reservas.edit', $reserva))
+            ->assertSee('Apagar');
+    }
+
+    /* =====================================================================
+     *  Login na página inicial
+     * ===================================================================== */
+
+    /** A página inicial já não tem formulário de login: o login e o registo ficam só no header */
+    public function test_pagina_inicial_sem_formulario_de_login(): void
+    {
+        auth()->logout();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Iniciar sessão')
+            ->assertDontSee('action="' . route('login') . '"', false)
+            ->assertSee('href="' . route('login') . '"', false);
+    }
+
+    /** Fazer login a partir da página inicial volta à página inicial, já com sessão */
+    public function test_login_na_pagina_inicial(): void
+    {
+        auth()->logout();
+
+        $this->from('/')
+            ->post(route('login'), [
+                'email'    => $this->utilizador->email,
+                'password' => 'password',
+            ])
+            ->assertRedirect('/');
+
+        $this->assertAuthenticatedAs($this->utilizador);
+
+        $this->get('/')->assertSee('O que podes fazer como');
     }
 }

@@ -12,7 +12,7 @@
         <p class="alerta alerta-erro">{{ session('error') }}</p>
     @endif
 
-    {{-- Criar: só Gestor ou Administrador --}}
+    {{-- Criar, editar e eliminar: só Gestor ou Administrador --}}
     @can('gerir-equipamentos')
         <p><a href="{{ route('categorias.create') }}" class="btn btn-primary">Nova Categoria</a></p>
     @endcan
@@ -25,7 +25,6 @@
                     <p class="card-text">{{ $categoria->descricao }}</p>
                     <p class="card-text text-muted">Equipamentos: {{ $categoria->equipamentos_count }}</p>
 
-                    {{-- Editar/Eliminar: só Gestor ou Administrador --}}
                     @can('gerir-equipamentos')
                         <div class="card-acoes">
                             <a href="{{ route('categorias.edit', $categoria) }}" class="btn btn-primary">Editar</a>

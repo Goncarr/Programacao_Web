@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('emprestimos', function (Blueprint $table) {
-            $table->id('id_emprestimo');
-            $table->date('data_levantamento');
-            $table->date('data_devolucao');
+        Schema::table('reservas', function (Blueprint $table) {
+            // Pendente por defeito
+            // Gestor ou Administrador aprova depois
+            $table ->boolean('aprovado')->after('id_reserva');
         });
     }
 
@@ -23,6 +23,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('emprestimo');
+        Schema::table('reservas', function (Blueprint $table) {
+            $table -> dropColumn('aprovado');
+        });
     }
 };

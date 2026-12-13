@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Validation\Rule;
 use App\Models\Emprestimo;
 use App\Models\Equipamento;
 use App\Models\Indisponibilidade;
@@ -13,9 +14,13 @@ use Illuminate\Validation\ValidationException;
 
 class ReservaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $user = $request->user();
+
+        // O gestor vê todas as reservas; o utilizador normal só vê as suas
         $reservas = Reserva::with(['utilizador', 'emprestimo', 'equipamentos'])
+            ->when(! $user->eGestor(), fn ($q) => $q->where('user_id', $user->id_utilizador))
             ->orderBy('data_inicio')
             ->get();
 
@@ -29,8 +34,8 @@ class ReservaController extends Controller
 
     public function store(Request $request)
     {
+        $this->forcarDonoSeNaoForGestor($request);
         $dados = $request->validate($this->regras(), $this->mensagens());
-
         // Utilizador normal: a reserva fica sempre em nome dele
         if (! $request->user()->can('gerir-equipamentos')) {
             $dados['user_id'] = $request->user()->id_utilizador;
@@ -58,15 +63,8 @@ class ReservaController extends Controller
 
     public function update(Request $request, Reserva $reserva)
     {
+        $this->forcarDonoSeNaoForGestor($request);
         $dados = $request->validate($this->regras(), $this->mensagens());
-
-        // Utilizador normal: não pode passar a reserva para outra pessoa
-        // e, se alterar a reserva, ela volta a ficar pendente
-        if (! $request->user()->can('gerir-equipamentos')) {
-            $dados['user_id'] = $request->user()->id_utilizador;
-            $dados['aprovado'] = false;
-        }
-
         $this->verificarDisponibilidade($dados, $reserva);
 
         DB::transaction(function () use ($dados, $reserva) {
@@ -90,16 +88,6 @@ class ReservaController extends Controller
         });
 
         return redirect()->route('reservas.index')->with('sucesso', 'Reserva apagada.');
-    }
-
-    /**
-     * Aprova uma reserva (a rota só deixa passar Gestor ou Administrador).
-     */
-    public function aprovar(Reserva $reserva)
-    {
-        $reserva->update(['aprovado' => true]);
-
-        return redirect()->route('reservas.index')->with('sucesso', 'Reserva aprovada.');
     }
 
     /**
@@ -144,11 +132,28 @@ class ReservaController extends Controller
         }
     }
 
+    /**
+     * Um utilizador normal só pode fazer/editar reservas em seu nome.
+     * Mesmo que alguém altere o formulário no browser e envie outro user_id,
+     * aqui é substituído pelo id de quem tem a sessão iniciada.
+     */
+    private function forcarDonoSeNaoForGestor(Request $request): void
+    {
+        $user = $request->user();
+
+        if (! $user->eGestor()) {
+            $request->merge(['user_id' => $user->id_utilizador]);
+        }
+    }
+
     private function dadosFormulario(Reserva $reserva): array
     {
+        $user = auth()->user();
+
         return [
-            'reserva' => $reserva,
-            'utilizadores' => User::all(),
+            'reserva'      => $reserva,
+            // Só o gestor escolhe o utilizador; para os outros a lista vem vazia
+            'utilizadores' => $user->eGestor() ? User::orderBy('name')->get() : collect(),
             'equipamentos' => Equipamento::all(),
         ];
     }
@@ -156,10 +161,10 @@ class ReservaController extends Controller
     private function regras(): array
     {
         return [
-            'data_inicio' => ['required', 'date', 'after_or_equal:today'],
-            'data_fim' => ['required', 'date', 'after_or_equal:data_inicio'],
-            'user_id' => ['required', 'exists:users,id_utilizador'],
-            'equipamentos' => ['required', 'array', 'min:1'],
+            'data_inicio'    => ['required', 'date', 'after_or_equal:today'],
+            'data_fim'       => ['required', 'date', 'after_or_equal:data_inicio'],
+            'user_id'        => ['required', 'exists:users,id_utilizador'],
+            'equipamentos'   => ['required', 'array', 'min:1'],
             'equipamentos.*' => ['exists:equipamentos,id_equipamento'],
         ];
     }
@@ -168,7 +173,14 @@ class ReservaController extends Controller
     {
         return [
             'data_inicio.after_or_equal' => 'A reserva não pode começar numa data passada.',
-            'data_fim.after_or_equal' => 'A data de fim tem de ser igual ou posterior à data de início.',
+            'data_fim.after_or_equal'    => 'A data de fim tem de ser igual ou posterior à data de início.',
         ];
+    }
+
+    public function aprovar(Reserva $reserva)
+    {
+        $reserva->update(['aprovado' => true]);
+
+        return redirect()->route('reservas.index')->with('sucesso', 'Reserva aprovada.');
     }
 }

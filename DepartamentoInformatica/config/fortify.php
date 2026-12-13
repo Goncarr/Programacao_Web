@@ -75,6 +75,13 @@ return [
 
     'home' => '/dashboard',
 
+    // Depois de iniciar sessão (na página inicial ou em /login) volta-se à página inicial.
+    // Se o utilizador tentou abrir uma página protegida antes do login (ex.: /reservas),
+    // o Fortify leva-o para essa página em vez desta.
+    'redirects' => [
+        'login' => '/',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain

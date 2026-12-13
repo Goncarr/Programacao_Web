@@ -24,6 +24,9 @@
     </div>
 </div>
 
+{{-- Só o gestor escolhe para quem é a reserva. O utilizador normal reserva sempre
+     em seu nome (o controller põe o user_id dele, mesmo que alguém altere o HTML). --}}
+@if (auth()->user()->eGestor())
 <div class="form-group">
     <label for="user_id">Utilizador</label>
 
@@ -48,6 +51,12 @@
     <small class="erro">{{ $message }}</small>
     @enderror
 </div>
+@else
+<div class="form-group">
+    <label>Utilizador</label>
+    <p class="form-control">{{ auth()->user()->name }}</p>
+</div>
+@endif
 
 <div class="form-group">
     <label for="equipamento">Equipamento</label>

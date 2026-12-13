@@ -13,9 +13,13 @@ use Illuminate\Support\Facades\Validator;
 class ReservaController extends Controller
 {
     // GET /api/reservas
-    public function index()
+    public function index(Request $request)
     {
+        $user = $request->user();
+
+        // O gestor vê todas; o utilizador normal só as suas
         $reservas = Reserva::with(['utilizador', 'emprestimo', 'equipamentos'])
+            ->when(! $user->can('gerir-equipamentos'), fn ($q) => $q->where('user_id', $user->id_utilizador))
             ->orderBy('data_inicio')
             ->get();
 
@@ -23,11 +27,14 @@ class ReservaController extends Controller
     }
 
     // GET /api/reservas/{id}
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $reserva = Reserva::with(['utilizador', 'emprestimo', 'equipamentos'])->find($id);
         if (!$reserva) {
             return response()->json(['message' => 'Reserva não encontrada'], 404);
+        }
+        if (! $this->podeMexer($request, $reserva)) {
+            return response()->json(['message' => 'Sem permissão'], 403);
         }
 
         return response()->json($reserva);
@@ -36,6 +43,8 @@ class ReservaController extends Controller
     // POST /api/reservas
     public function store(Request $request)
     {
+        $this->forcarDonoSeNaoForGestor($request);
+
         $validator = Validator::make($request->all(), $this->regras(), $this->mensagens());
         if ($validator->fails()) {
             return response()->json(['message' => 'Dados inválidos', 'errors' => $validator->errors()], 422);
@@ -68,6 +77,10 @@ class ReservaController extends Controller
         if (!$reserva) {
             return response()->json(['message' => 'Reserva não encontrada'], 404);
         }
+        if (! $this->podeMexer($request, $reserva)) {
+            return response()->json(['message' => 'Sem permissão'], 403);
+        }
+        $this->forcarDonoSeNaoForGestor($request);
 
         // Os campos que não vierem no pedido mantêm o valor atual
         // (por exemplo, pode enviar só {"data_fim": "2026-12-23"})
@@ -158,6 +171,24 @@ class ReservaController extends Controller
         }
 
         return array_values(array_unique($mensagens));
+    }
+
+    /** O utilizador normal só cria/edita reservas em seu nome (ignora o user_id enviado). */
+    private function forcarDonoSeNaoForGestor(Request $request): void
+    {
+        $user = $request->user();
+
+        if (! $user->can('gerir-equipamentos')) {
+            $request->merge(['user_id' => $user->id_utilizador]);
+        }
+    }
+
+    /** O gestor/administrador mexe em todas as reservas; o utilizador normal só nas suas. */
+    private function podeMexer(Request $request, Reserva $reserva): bool
+    {
+        $user = $request->user();
+
+        return $user->can('gerir-equipamentos') || (int) $reserva->user_id === (int) $user->id_utilizador;
     }
 
     private function regras(): array

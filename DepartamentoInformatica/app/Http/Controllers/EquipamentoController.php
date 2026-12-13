@@ -9,28 +9,32 @@ use Illuminate\Validation\Rule;
 
 class EquipamentoController extends Controller
 {
-    /**
-     * Lista de equipamentos, com pesquisa por texto, categoria e estado.
-     */
     public function index(Request $request)
     {
-        $pesquisa = $request->query('q');
-        $idCategoria = $request->query('categoria');
-        $estado = $request->query('estado');
+        // PP-37: pesquisa por nome, código ou localização, e filtros por categoria e estado
+        $pesquisa = $request->input('q');
+        $idCategoria = $request->input('categoria');
+        $estado = $request->input('estado');
 
-        $equipamentos = Equipamento::with('categoria')
-            // Texto: procura no nome, no código ou na localização
-            ->when($pesquisa, function ($q) use ($pesquisa) {
-                $q->where(function ($q) use ($pesquisa) {
-                    $q->where('nome', 'like', "%{$pesquisa}%")
-                        ->orWhere('codigo', 'like', "%{$pesquisa}%")
-                        ->orWhere('localizacao', 'like', "%{$pesquisa}%");
-                });
-            })
-            ->when($idCategoria, fn ($q) => $q->where('id_categoria', $idCategoria))
-            ->when($estado, fn ($q) => $q->where('estado', $estado))
-            ->orderBy('nome')
-            ->get();
+        $query = Equipamento::with('categoria');
+
+        if ($pesquisa) {
+            $query->where(function ($q) use ($pesquisa) {
+                $q->where('nome', 'like', '%' . $pesquisa . '%')
+                    ->orWhere('codigo', 'like', '%' . $pesquisa . '%')
+                    ->orWhere('localizacao', 'like', '%' . $pesquisa . '%');
+            });
+        }
+
+        if ($idCategoria) {
+            $query->where('id_categoria', $idCategoria);
+        }
+
+        if ($estado) {
+            $query->where('estado', $estado);
+        }
+
+        $equipamentos = $query->orderBy('nome')->get();
 
         return view('equipamentos.index', [
             'equipamentos' => $equipamentos,
@@ -42,52 +46,48 @@ class EquipamentoController extends Controller
         ]);
     }
 
-    /**
-     * Rota /equipamentos/gerir: leva à mesma lista, onde o Gestor/Administrador
-     */
-    public function gerir()
-    {
-        return redirect()->route('equipamentos.index');
-    }
-
-    /**
-     * Formulário para criar um equipamento novo.
-     */
     public function create()
     {
         return view('equipamentos.create', [
-            'equipamento' => new Equipamento(),
             'categorias' => Categoria::orderBy('nome')->get(),
             'estados' => Equipamento::ESTADOS,
         ]);
     }
 
-    /**
-     * Grava o equipamento novo.
-     */
     public function store(Request $request)
     {
-        Equipamento::create($this->validar($request));
+        $request->validate([
+            'codigo' => ['required', 'string', 'max:255', 'unique:equipamentos,codigo'],
+            'nome' => ['required', 'string', 'max:255'],
+            'descricao' => ['required', 'string'],
+            'estado' => ['required', Rule::in(Equipamento::ESTADOS)],
+            'localizacao' => ['required', 'string', 'max:255'],
+            'id_categoria' => ['required', 'exists:categorias,id_categoria'],
+        ]);
 
-        return redirect()->route('equipamentos.index')
-            ->with('success', 'Equipamento criado com sucesso.');
+        $equipamento = new Equipamento();
+        $equipamento->codigo = $request->codigo;
+        $equipamento->nome = $request->nome;
+        $equipamento->descricao = $request->descricao;
+        $equipamento->estado = $request->estado;
+        $equipamento->localizacao = $request->localizacao;
+        $equipamento->id_categoria = $request->id_categoria;
+        $equipamento->save();
+
+        return redirect('/equipamentos')->with('success', 'Equipamento criado com sucesso.');
     }
 
-    /**
-     * Detalhe de um equipamento.
-     */
-    public function show(Equipamento $equipamento)
+    public function show($id)
     {
-        $equipamento->load('categoria');
+        $equipamento = Equipamento::with('categoria')->findOrFail($id);
 
-        return view('equipamentos.show', compact('equipamento'));
+        return view('equipamentos.show', ['equipamento' => $equipamento]);
     }
 
-    /**
-     * Formulário para editar um equipamento.
-     */
-    public function edit(Equipamento $equipamento)
+    public function edit($id)
     {
+        $equipamento = Equipamento::findOrFail($id);
+
         return view('equipamentos.edit', [
             'equipamento' => $equipamento,
             'categorias' => Categoria::orderBy('nome')->get(),
@@ -95,51 +95,37 @@ class EquipamentoController extends Controller
         ]);
     }
 
-    /**
-     * Grava as alterações.
-     */
-    public function update(Request $request, Equipamento $equipamento)
+    public function update(Request $request, $id)
     {
-        $equipamento->update($this->validar($request, $equipamento));
+        $equipamento = Equipamento::findOrFail($id);
 
-        return redirect()->route('equipamentos.show', $equipamento)
-            ->with('success', 'Equipamento atualizado com sucesso.');
-    }
-
-    /**
-     * Apaga o equipamento. A rota já só deixa passar Gestor ou Administrador.
-     */
-    public function destroy(Equipamento $equipamento)
-    {
-        // Não deixa apagar um equipamento que ainda tem reservas
-        if ($equipamento->reservas()->exists()) {
-            return redirect()->route('equipamentos.index')
-                ->with('error', 'Não é possível eliminar: o equipamento tem reservas associadas.');
-        }
-
-        $equipamento->delete();
-
-        return redirect()->route('equipamentos.index')
-            ->with('success', 'Equipamento eliminado com sucesso.');
-    }
-
-    /**
-     * Regras de validação partilhadas por store e update.
-     */
-    private function validar(Request $request, ?Equipamento $equipamento = null): array
-    {
-        return $request->validate([
+        $request->validate([
             'codigo' => [
-                'required', 'string', 'max:50',
-                Rule::unique('equipamentos', 'codigo')->ignore($equipamento?->id_equipamento, 'id_equipamento'),
+                'required', 'string', 'max:255',
+                Rule::unique('equipamentos', 'codigo')->ignore($equipamento->id_equipamento, 'id_equipamento'),
             ],
             'nome' => ['required', 'string', 'max:255'],
             'descricao' => ['required', 'string'],
             'estado' => ['required', Rule::in(Equipamento::ESTADOS)],
             'localizacao' => ['required', 'string', 'max:255'],
             'id_categoria' => ['required', 'exists:categorias,id_categoria'],
-        ], [
-            'codigo.unique' => 'Já existe um equipamento com este código.',
         ]);
+
+        $equipamento->codigo = $request->codigo;
+        $equipamento->nome = $request->nome;
+        $equipamento->descricao = $request->descricao;
+        $equipamento->estado = $request->estado;
+        $equipamento->localizacao = $request->localizacao;
+        $equipamento->id_categoria = $request->id_categoria;
+        $equipamento->save();
+
+        return redirect('/equipamentos')->with('success', 'Equipamento atualizado com sucesso.');
+    }
+
+    public function destroy($id)
+    {
+        Equipamento::findOrFail($id)->delete();
+
+        return redirect('/equipamentos')->with('success', 'Equipamento eliminado com sucesso.');
     }
 }

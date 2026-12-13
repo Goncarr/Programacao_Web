@@ -276,7 +276,7 @@ class ReservaTest extends TestCase
     }
 
     /* =====================================================================
-     *  Permissões por perfil (ReservaPolicy)
+     *  Permissões por perfil (Gates em AppServiceProvider)
      * ===================================================================== */
 
     /** Sem login, as páginas das reservas mandam para o login */
@@ -304,8 +304,8 @@ class ReservaTest extends TestCase
         $this->actingAs($this->utilizador)
             ->get(route('reservas.index'))
             ->assertOk()
-            ->assertSee(route('reservas.edit', $minha))
-            ->assertDontSee(route('reservas.edit', $doOutro))
+            ->assertSee($minha->data_inicio->format('d/m/Y'))
+            ->assertDontSee($doOutro->data_inicio->format('d/m/Y'))
             ->assertDontSee('Apagar');
     }
 
@@ -325,19 +325,18 @@ class ReservaTest extends TestCase
     }
 
     /** O utilizador normal edita as suas reservas */
-    public function test_utilizador_edita_a_sua_reserva(): void
+    /** Editar reservas é só para gestores/administradores (o utilizador pede ao gestor) */
+    public function test_utilizador_nao_edita_a_sua_reserva(): void
     {
         $reserva = $this->criarReserva();
 
         $this->actingAs($this->utilizador)
             ->get(route('reservas.edit', $reserva))
-            ->assertOk();
+            ->assertForbidden();
 
         $this->actingAs($this->utilizador)
             ->put(route('reservas.update', $reserva), $this->dados(['data_fim' => $this->dia(15)]))
-            ->assertRedirect(route('reservas.index'));
-
-        $this->assertEquals($this->dia(15), $reserva->refresh()->data_fim->format('Y-m-d'));
+            ->assertForbidden();
     }
 
     /** O utilizador normal NÃO edita reservas de outras pessoas */

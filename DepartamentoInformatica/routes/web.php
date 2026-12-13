@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmprestimoController;
 use App\Http\Controllers\EquipamentoController;
 use App\Http\Controllers\ReservaController;
@@ -26,11 +27,8 @@ Route::middleware([
     })->name('dashboard');
 });
 
-// Equipamentos: gerir, criar, editar e apagar só Gestor ou Administrador
+// Equipamentos: criar, editar e apagar só Gestor ou Administrador
 Route::middleware(['auth', 'can:gerir-equipamentos'])->group(function () {
-    Route::get('/equipamentos/gerir', [EquipamentoController::class, 'gerir']
-    );
-
     Route::resource('equipamentos', EquipamentoController::class)
         ->except(['index', 'show']);
 });
@@ -43,6 +41,7 @@ can:administrar -> usa o Gate "administrar" definido no AppServiceProvider (role
 Todas as rotas dentro do group() herdam estes dois middlewares.
 */
 Route::middleware(['auth', 'can:administrar'])->group(function () {
+    Route::get('/dashboard-admin', [DashboardController::class, 'index'])->name('dashboard.index'); //dashboard do administrador
     Route::get('/utilizadores', [UtilizadorController::class, 'index'])->name('utilizadores.index'); //lista
     Route::get('/utilizadores/create', [UtilizadorController::class, 'create'])->name('utilizadores.create'); //form criar
     Route::post('/utilizadores', [UtilizadorController::class, 'store'])->name('utilizadores.store'); //grava novo
@@ -52,14 +51,17 @@ Route::middleware(['auth', 'can:administrar'])->group(function () {
     Route::delete('/utilizadores/{id}', [UtilizadorController::class, 'destroy'])->name('utilizadores.destroy'); //apaga
 });
 
-Route::resource('categorias',
-    CategoriaController::class)->except('show');
-
-// Reservas: ver é público
-Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas.index');
-
-// Reservas: qualquer utilizador com login pode pedir uma reserva
+// Categorias: consultar com login; criar, editar e apagar só Gestor ou Administrador
 Route::middleware('auth')->group(function () {
+    Route::get('/categorias', [CategoriaController::class, 'index'])->name('categorias.index');
+});
+Route::middleware(['auth', 'can:gerir-equipamentos'])->group(function () {
+    Route::resource('categorias', CategoriaController::class)->except(['index', 'show']);
+});
+
+// Reservas: é preciso login. O gestor vê todas; o utilizador só vê as suas e pode pedir novas
+Route::middleware('auth')->group(function () {
+    Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas.index');
     Route::get('/reservas/create', [ReservaController::class, 'create'])->name('reservas.create');
     Route::post('/reservas', [ReservaController::class, 'store'])->name('reservas.store');
 });

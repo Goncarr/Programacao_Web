@@ -74,7 +74,7 @@ class User extends Authenticatable
 
     /**
      * Gestores e administradores podem gerir tudo (CRUD completo).
-     * Usado na ReservaPolicy e nos controllers para não repetir a mesma condição.
+     * Usado nos controllers para não repetir a mesma condição.
      */
     public function eGestor(): bool
     {

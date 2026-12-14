@@ -46,6 +46,7 @@
                     @endcan
                     @can('gerir-equipamentos')
                         <li class="nav-item"><a class="nav-link" href="{{ route('emprestimos.index') }}">Empréstimos</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ route('indisponibilidades.index') }}">Indisponibilidades</a></li>
                     @endcan
 
                     {{-- Nome do utilizador + Sair (rota POST "logout" do Fortify) --}}

@@ -78,7 +78,7 @@ main.container {
     padding: .5rem 0;
 }
 
-.navbar-brand { display: inline-flex; align-items: center; }
+.navbar-brand { display: inline-flex; align-items: center; flex-shrink: 0; }
 .logo-img { height: 40px; width: auto; }
 
 .navbar-toggler {
@@ -95,14 +95,18 @@ main.container {
 
 .navbar-menu {
     display: flex;
+    flex: 1;
     align-items: center;
-    flex-basis: auto;
+    justify-content: flex-end;
 }
 
+/* Muitos links (Gestor/Administrador): se não couberem numa linha, passam para a seguinte em vez de sair do ecrã */
 .navbar-nav {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: .25rem;
+    justify-content: flex-end;
+    gap: 0 .1rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -112,7 +116,9 @@ main.container {
 
 .nav-link {
     display: block;
-    padding: .5rem .75rem;
+    padding: .5rem .55rem;
+    font-size: .95rem;
+    white-space: nowrap;
     color: rgba(255, 255, 255, .75);
 }
 .nav-link:hover,
@@ -529,7 +535,12 @@ button:focus-visible {
     .card-grid { grid-template-columns: repeat(4, 1fr); }
 }
 
-@media (max-width: 991.98px) {
+/* Menu "hambúrguer" até 1200px: abaixo disso os links todos já não cabem ao lado do logotipo */
+@media (min-width: 1200px) {
+    .navbar { flex-wrap: nowrap; gap: 1rem; }
+}
+
+@media (max-width: 1199.98px) {
     .navbar-toggler { display: block; }
 
     .navbar-menu {
@@ -635,7 +646,7 @@ button:focus-visible {
     border: 0;
     cursor: pointer;
 }
-.nav-utilizador { color: #fff; padding: .5rem .25rem .5rem .75rem; }
+.nav-utilizador { color: #fff; padding: .5rem .25rem .5rem .55rem; font-size: .95rem; white-space: nowrap; }
 
 /* ---------- Página inicial: o que cada perfil pode fazer ---------- */
 /* height: auto porque .card tem height: 100% (senão o footer fica a meio da página) */

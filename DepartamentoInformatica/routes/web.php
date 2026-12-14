@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmprestimoController;
 use App\Http\Controllers\EquipamentoController;
+use App\Http\Controllers\IndisponibilidadeController;
 use App\Http\Controllers\ReservaController;
 use App\Http\Controllers\UtilizadorController;
 use Illuminate\Support\Facades\Route;
@@ -82,6 +83,12 @@ Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function ()
     Route::get('/emprestimos/{id}/edit', [EmprestimoController::class, 'edit'])->name('emprestimos.edit');
     Route::put('/emprestimos/{id}', [EmprestimoController::class, 'update'])->name('emprestimos.update');
     Route::delete('/emprestimos/{id}/delete', [EmprestimoController::class, 'destroy'])->name('emprestimos.destroy');
+});
+
+// Indisponibilidades: só Gestor ou Administrador
+Route::middleware(['auth', 'can:gerir-equipamentos'])->group(function () {
+    Route::resource('indisponibilidades', IndisponibilidadeController::class)
+        ->parameters(['indisponibilidades' => 'id']);
 });
 
 Route::resource('equipamentos', EquipamentoController::class)

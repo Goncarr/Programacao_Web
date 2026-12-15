@@ -12,8 +12,11 @@
         @endauth
     </div>
 
-    @if (session('sucesso'))
-        <div class="alert alert-success">{{ session('sucesso') }}</div>
+    @if (session('success'))
+        <p class="alerta alerta-sucesso">{{ session('success') }}</p>
+    @endif
+    @if (session('error'))
+        <p class="alerta alerta-erro">{{ session('error') }}</p>
     @endif
 
     <div class="table-wrapper">

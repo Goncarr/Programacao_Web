@@ -23,13 +23,6 @@
             @error('data_devolucao') <small class="erro">{{ $message }}</small> @enderror
         </div>
 
-        <div class="form-grupo">
-            <label for="id_reserva">Data de devolução</label>
-            <input type="number" id="id_reserva" name="id_reserva"
-                   value="{{ old('id_reserva', $emprestimo->data_devolucao) }}">
-            @error('data_devolucao') <small class="erro">{{ $message }}</small> @enderror
-        </div>
-
         <div class="form-acoes">
             <button type="submit" class="btn btn-primary">Criar</button>
             <a href="{{ route('emprestimos.index') }}" class="btn btn-secundario">Cancelar</a>

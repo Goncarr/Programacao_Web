@@ -88,7 +88,7 @@ class UtilizadorController extends Controller
 
         $utilizador->update($validated);
 
-        return response()->json(null, 204);
+        return response()->json($utilizador->fresh());
     }
 
     /**

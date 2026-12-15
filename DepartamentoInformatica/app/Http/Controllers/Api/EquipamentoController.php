@@ -39,12 +39,22 @@ class EquipamentoController extends Controller
 
     public function show($id)
     {
-        return Equipamento::findOrFail($id);
+        $equipamento = Equipamento::find($id);
+
+        if (!$equipamento) {
+            return response()->json(['message' => 'Equipamento não encontrado'], 404);
+        }
+
+        return response()->json($equipamento);
     }
 
     public function update(Request $request, $id)
     {
-        $equipamento = Equipamento::findOrFail($id);
+        $equipamento = Equipamento::find($id);
+
+        if (!$equipamento) {
+            return response()->json(['message' => 'Equipamento não encontrado'], 404);
+        }
 
         $request->validate([
             'codigo' => [
@@ -66,12 +76,26 @@ class EquipamentoController extends Controller
         $equipamento->id_categoria = $request->id_categoria;
         $equipamento->save();
 
-        return $equipamento;
+        return response()->json($equipamento);
     }
 
     public function destroy($id)
     {
-        Equipamento::findOrFail($id)->delete();
+        $equipamento = Equipamento::find($id);
+
+        if (!$equipamento) {
+            return response()->json(['message' => 'Equipamento não encontrado'], 404);
+        }
+
+        // Como nas categorias: não se apaga um equipamento com reservas
+        // (a base de dados tirava-o dessas reservas sem avisar)
+        if ($equipamento->reservas()->exists()) {
+            return response()->json([
+                'message' => 'O equipamento tem reservas associadas e não pode ser eliminado.',
+            ], 409);
+        }
+
+        $equipamento->delete();
 
         return response()->json(null, 204);
     }

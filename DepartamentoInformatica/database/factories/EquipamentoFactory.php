@@ -16,7 +16,7 @@ class EquipamentoFactory extends Factory
             'nome' => fake()->words(2, true),
             'codigo' => fake()->unique()->bothify('EQ-####'),
             'descricao' => fake()->paragraph(),
-            'estado' => fake()->randomElement(['Bom', 'Razoavél', 'Usado']),
+            'estado' => fake()->randomElement(['Bom', 'Razoável', 'Usado']),
 
             'localizacao' =>fake()->sentence(),
             'id_categoria' => Categoria::factory(),

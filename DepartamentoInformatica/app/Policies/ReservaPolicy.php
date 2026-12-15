@@ -12,7 +12,7 @@ use App\Models\User;
  *  -----------------|--------------------------|-----------------------
  *  ver lista        | só as suas reservas      | todas
  *  criar            | sim (para si próprio)    | sim (para qualquer utilizador)
- *  editar           | só as suas reservas      | todas
+ *  editar           | não                      | todas
  *  apagar           | não                      | sim
  *
  * O Laravel encontra esta classe sozinho, porque se chama <Modelo>Policy
@@ -39,10 +39,10 @@ class ReservaPolicy
         return true;
     }
 
-    /** Editar: o gestor edita todas, o utilizador só as suas. */
+    /** Editar: só gestores e administradores (o utilizador pede ao gestor). */
     public function update(User $user, Reserva $reserva): bool
     {
-        return $user->eGestor() || $this->eDono($user, $reserva);
+        return $user->eGestor();
     }
 
     /** Apagar: só gestores e administradores. */

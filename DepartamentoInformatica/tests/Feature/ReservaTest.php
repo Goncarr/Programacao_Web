@@ -98,7 +98,7 @@ class ReservaTest extends TestCase
     {
         $this->post(route('reservas.store'), $this->dados())
             ->assertRedirect(route('reservas.index'))
-            ->assertSessionHas('sucesso', 'Reserva criada.');
+            ->assertSessionHas('success', 'Reserva criada.');
 
         $reserva = Reserva::where('user_id', $this->utilizador->id_utilizador)->first();
 
@@ -191,11 +191,24 @@ class ReservaTest extends TestCase
 
         $this->put(route('reservas.update', $reserva), $this->dados(['data_fim' => $this->dia(20)]))
             ->assertRedirect(route('reservas.index'))
-            ->assertSessionHas('sucesso', 'Reserva atualizada.');
+            ->assertSessionHas('success', 'Reserva atualizada.');
 
         $reserva->refresh();
         $this->assertEquals($this->dia(20), $reserva->data_fim->format('Y-m-d'));
         $this->assertEquals($emprestimoOriginal, $reserva->id_emprestimo);
+    }
+
+    /** Uma reserva que já começou pode ser editada (ex.: prolongar a data de fim) */
+    public function test_edita_reserva_ja_comecada(): void
+    {
+        $reserva = $this->criarReserva(['data_inicio' => $this->dia(-2), 'data_fim' => $this->dia(1)]);
+
+        $this->put(route('reservas.update', $reserva), $this->dados([
+            'data_inicio' => $this->dia(-2),
+            'data_fim'    => $this->dia(5),
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertEquals($this->dia(5), $reserva->refresh()->data_fim->format('Y-m-d'));
     }
 
     /** Apagar uma reserva apaga também o seu empréstimo */
@@ -206,7 +219,7 @@ class ReservaTest extends TestCase
 
         $this->delete(route('reservas.destroy', $reserva))
             ->assertRedirect(route('reservas.index'))
-            ->assertSessionHas('sucesso', 'Reserva apagada.');
+            ->assertSessionHas('success', 'Reserva apagada.');
 
         $this->assertDatabaseMissing('reservas', ['id_reserva' => $reserva->id_reserva]);
         $this->assertDatabaseMissing('emprestimos', ['id_emprestimo' => $idEmprestimo]);

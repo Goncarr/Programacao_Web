@@ -124,7 +124,16 @@ class EquipamentoController extends Controller
 
     public function destroy($id)
     {
-        Equipamento::findOrFail($id)->delete();
+        $equipamento = Equipamento::findOrFail($id);
+
+        // Como nas categorias: não se apaga um equipamento com reservas
+        // (a base de dados tirava-o dessas reservas sem avisar)
+        if ($equipamento->reservas()->exists()) {
+            return redirect('/equipamentos')
+                ->with('error', 'Não é possível eliminar: o equipamento tem reservas associadas.');
+        }
+
+        $equipamento->delete();
 
         return redirect('/equipamentos')->with('success', 'Equipamento eliminado com sucesso.');
     }

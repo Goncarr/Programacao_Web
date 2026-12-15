@@ -24,10 +24,10 @@ class EmprestimoController extends Controller
         $emprestimo = Emprestimo::find($id);
 
         if (!$emprestimo) {
-            return response()->json(['message' => 'Emprestimo não encontrado'],404);
+            return response()->json(['message' => 'Empréstimo não encontrado'], 404);
         }
 
-        return  response()->json($emprestimo);
+        return response()->json($emprestimo);
     }
 
     /**
@@ -41,14 +41,15 @@ class EmprestimoController extends Controller
         ]);
 
         $emprestimo = Emprestimo::create($validated);
-        return response()->json($emprestimo,201);
+        return response()->json($emprestimo, 201);
     }
 
-    public  function update(Request $request,$id){
+    public function update(Request $request, $id)
+    {
         $emprestimo = Emprestimo::find($id);
 
         if (!$emprestimo) {
-            return response()->json(['message' => 'Emprestimo não encontrado'],404);
+            return response()->json(['message' => 'Empréstimo não encontrado'], 404);
         }
 
         $validated = $request->validate([
@@ -57,19 +58,28 @@ class EmprestimoController extends Controller
         ]);
 
         $emprestimo->update($validated);
-        return  response()->json(null,204);
+
+        return response()->json($emprestimo);
     }
 
     public function destroy($id)
     {
-        $emprestimo = Emprestimo::find($id);
+        $emprestimo = Emprestimo::with('reserva')->find($id);
 
         if (!$emprestimo) {
-            return response()->json(['message' => 'Emprestimo não encontrado'],404);
+            return response()->json(['message' => 'Empréstimo não encontrado'], 404);
+        }
+
+        // Igual à web: não se apaga um empréstimo ligado a uma reserva
+        // (a base de dados apagaria a reserva em cascata)
+        if ($emprestimo->reserva) {
+            return response()->json([
+                'message' => 'Este empréstimo está associado à reserva #' . $emprestimo->reserva->id_reserva . '. Apague primeiro a reserva.',
+            ], 409);
         }
 
         $emprestimo->delete();
-        return  response()->json(null,204);
+        return response()->json(null, 204);
     }
 
 }

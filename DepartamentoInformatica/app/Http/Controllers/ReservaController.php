@@ -53,7 +53,7 @@ class ReservaController extends Controller
             $reserva->equipamentos()->sync($dados['equipamentos']);
         });
 
-        return redirect()->route('reservas.index')->with('sucesso', 'Reserva criada.');
+        return redirect()->route('reservas.index')->with('success', 'Reserva criada.');
     }
 
     public function edit(Reserva $reserva)
@@ -63,8 +63,7 @@ class ReservaController extends Controller
 
     public function update(Request $request, Reserva $reserva)
     {
-        $this->forcarDonoSeNaoForGestor($request);
-        $dados = $request->validate($this->regras(), $this->mensagens());
+        $dados = $request->validate($this->regras(criar: false), $this->mensagens());
         $this->verificarDisponibilidade($dados, $reserva);
 
         DB::transaction(function () use ($dados, $reserva) {
@@ -72,7 +71,7 @@ class ReservaController extends Controller
             $reserva->equipamentos()->sync($dados['equipamentos']);
         });
 
-        return redirect()->route('reservas.index')->with('sucesso', 'Reserva atualizada.');
+        return redirect()->route('reservas.index')->with('success', 'Reserva atualizada.');
     }
 
     public function destroy(Reserva $reserva)
@@ -87,7 +86,7 @@ class ReservaController extends Controller
             $emprestimo?->delete();
         });
 
-        return redirect()->route('reservas.index')->with('sucesso', 'Reserva apagada.');
+        return redirect()->route('reservas.index')->with('success', 'Reserva apagada.');
     }
 
     /**
@@ -133,7 +132,7 @@ class ReservaController extends Controller
     }
 
     /**
-     * Um utilizador normal só pode fazer/editar reservas em seu nome.
+     * Um utilizador normal só pode fazer reservas em seu nome.
      * Mesmo que alguém altere o formulário no browser e envie outro user_id,
      * aqui é substituído pelo id de quem tem a sessão iniciada.
      */
@@ -158,10 +157,14 @@ class ReservaController extends Controller
         ];
     }
 
-    private function regras(): array
+    /**
+     * Ao criar, a reserva não pode começar no passado.
+     * Ao editar, pode: a reserva pode já ter começado (ex.: só mudar a data de fim).
+     */
+    private function regras(bool $criar = true): array
     {
         return [
-            'data_inicio'    => ['required', 'date', 'after_or_equal:today'],
+            'data_inicio'    => $criar ? ['required', 'date', 'after_or_equal:today'] : ['required', 'date'],
             'data_fim'       => ['required', 'date', 'after_or_equal:data_inicio'],
             'user_id'        => ['required', 'exists:users,id_utilizador'],
             'equipamentos'   => ['required', 'array', 'min:1'],
@@ -181,6 +184,6 @@ class ReservaController extends Controller
     {
         $reserva->update(['aprovado' => true]);
 
-        return redirect()->route('reservas.index')->with('sucesso', 'Reserva aprovada.');
+        return redirect()->route('reservas.index')->with('success', 'Reserva aprovada.');
     }
 }

@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('equipamentos', function (Blueprint $table) {
             $table->id('id_equipamento');
             $table->string('nome');
-            $table->string('codigo');
+            $table->string('codigo')->unique();
             $table->longText('descricao');
-            $table->enum('estado', ['Bom', 'Razoavél', 'Usado']);
+            $table->enum('estado', ['Bom', 'Razoável', 'Usado']);
             $table->string('localizacao');
             $table->foreignId('id_categoria')->constrained('categorias', 'id_categoria')->cascadeOnDelete();
             $table->timestamps();

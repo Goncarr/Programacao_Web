@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CategoriaController;
 use App\Http\Controllers\Api\EmprestimoController;
 use App\Http\Controllers\Api\EquipamentoController;
 use App\Http\Controllers\Api\ReservaController;
+use App\Http\Controllers\Api\IndisponibilidadeController;
 use App\Http\Controllers\Api\UtilizadorController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -31,15 +32,15 @@ Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function ()
     Route::put('equipamentos/{id}', [EquipamentoController::class, 'update']);
     Route::delete('equipamentos/{id}', [EquipamentoController::class, 'destroy']);
 });
-
 // Reservas na API: é preciso login (token Sanctum)
-//  - Utilizador: vê, cria e edita as SUAS reservas (verificado no controller)
-//  - Gestor/Administrador: vê e gere todas; só eles podem apagar
+//  - Utilizador: vê e cria as SUAS reservas (verificado no controller)
+//  - Gestor/Administrador: vê e gere todas; só eles podem editar e apagar
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/reservas', [ReservaController::class, 'index']);
     Route::get('/reservas/{id}', [ReservaController::class, 'show']);
     Route::post('/reservas', [ReservaController::class, 'store']);
-    Route::put('/reservas/{id}', [ReservaController::class, 'update']);
+    Route::put('/reservas/{id}', [ReservaController::class, 'update'])
+        ->middleware('can:gerir-equipamentos');
     Route::delete('/reservas/{id}', [ReservaController::class, 'destroy'])
         ->middleware('can:gerir-equipamentos');
 });
@@ -51,6 +52,15 @@ Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function ()
     Route::delete('emprestimos/{id}', [EmprestimoController::class, 'destroy']);
     Route::post('emprestimos', [EmprestimoController::class, 'store']);
     Route::put('emprestimos/{id}', [EmprestimoController::class, 'update']);
+});
+
+// Indisponibilidades na API: só Gestor ou Administrador
+Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {
+    Route::get('indisponibilidades', [IndisponibilidadeController::class, 'index']);
+    Route::get('indisponibilidades/{id}', [IndisponibilidadeController::class, 'show']);
+    Route::delete('indisponibilidades/{id}', [IndisponibilidadeController::class, 'destroy']);
+    Route::post('indisponibilidades', [IndisponibilidadeController::class, 'store']);
+    Route::put('indisponibilidades/{id}', [IndisponibilidadeController::class, 'update']);
 });
 
 

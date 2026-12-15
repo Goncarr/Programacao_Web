@@ -9,7 +9,7 @@ class Equipamento extends Model
 {
     use HasFactory;
 
-    public const ESTADOS = ['Bom', 'Razoavél', 'Usado'];
+    public const ESTADOS = ['Bom', 'Razoável', 'Usado'];
 
     protected $table = 'equipamentos';
     protected $primaryKey = 'id_equipamento';

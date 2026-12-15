@@ -19,7 +19,7 @@ class ReservaController extends Controller
 
         // O gestor vê todas; o utilizador normal só as suas
         $reservas = Reserva::with(['utilizador', 'emprestimo', 'equipamentos'])
-            ->when(! $user->can('gerir-equipamentos'), fn ($q) => $q->where('user_id', $user->id_utilizador))
+            ->when(! $user->eGestor(), fn ($q) => $q->where('user_id', $user->id_utilizador))
             ->orderBy('data_inicio')
             ->get();
 
@@ -77,10 +77,6 @@ class ReservaController extends Controller
         if (!$reserva) {
             return response()->json(['message' => 'Reserva não encontrada'], 404);
         }
-        if (! $this->podeMexer($request, $reserva)) {
-            return response()->json(['message' => 'Sem permissão'], 403);
-        }
-        $this->forcarDonoSeNaoForGestor($request);
 
         // Os campos que não vierem no pedido mantêm o valor atual
         // (por exemplo, pode enviar só {"data_fim": "2026-12-23"})
@@ -91,7 +87,7 @@ class ReservaController extends Controller
             'equipamentos' => $reserva->equipamentos->pluck('id_equipamento')->all(),
         ], $request->only(['data_inicio', 'data_fim', 'user_id', 'equipamentos']));
 
-        $validator = Validator::make($dados, $this->regras(), $this->mensagens());
+        $validator = Validator::make($dados, $this->regras(criar: false), $this->mensagens());
         if ($validator->fails()) {
             return response()->json(['message' => 'Dados inválidos', 'errors' => $validator->errors()], 422);
         }
@@ -124,10 +120,8 @@ class ReservaController extends Controller
             $reserva->equipamentos()->detach();
             $reserva->delete();
 
-            // Apaga o empréstimo só se nenhuma outra reserva o usar
-            if ($emprestimo && !Reserva::where('id_emprestimo', $emprestimo->id_emprestimo)->exists()) {
-                $emprestimo->delete();
-            }
+            // O empréstimo pertencia só a esta reserva, por isso também é apagado
+            $emprestimo?->delete();
         });
 
         return response()->json(null, 204);
@@ -173,28 +167,32 @@ class ReservaController extends Controller
         return array_values(array_unique($mensagens));
     }
 
-    /** O utilizador normal só cria/edita reservas em seu nome (ignora o user_id enviado). */
+    /** O utilizador normal só cria reservas em seu nome (ignora o user_id enviado). */
     private function forcarDonoSeNaoForGestor(Request $request): void
     {
         $user = $request->user();
 
-        if (! $user->can('gerir-equipamentos')) {
+        if (! $user->eGestor()) {
             $request->merge(['user_id' => $user->id_utilizador]);
         }
     }
 
-    /** O gestor/administrador mexe em todas as reservas; o utilizador normal só nas suas. */
+    /** O gestor/administrador vê todas as reservas; o utilizador normal só as suas. */
     private function podeMexer(Request $request, Reserva $reserva): bool
     {
         $user = $request->user();
 
-        return $user->can('gerir-equipamentos') || (int) $reserva->user_id === (int) $user->id_utilizador;
+        return $user->eGestor() || (int) $reserva->user_id === (int) $user->id_utilizador;
     }
 
-    private function regras(): array
+    /**
+     * Ao criar, a reserva não pode começar no passado.
+     * Ao editar, pode: a reserva pode já ter começado (ex.: só mudar a data de fim).
+     */
+    private function regras(bool $criar = true): array
     {
         return [
-            'data_inicio'    => 'required|date|after_or_equal:today',
+            'data_inicio'    => $criar ? 'required|date|after_or_equal:today' : 'required|date',
             'data_fim'       => 'required|date|after_or_equal:data_inicio',
             'user_id'        => 'required|exists:users,id_utilizador',
             'equipamentos'   => 'required|array|min:1',

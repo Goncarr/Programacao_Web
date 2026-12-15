@@ -39,10 +39,10 @@ class ReservaPolicy
         return true;
     }
 
-    /** Editar: o gestor edita todas, o utilizador só as suas. */
+    /** Editar: só gestores e administradores (o utilizador pede ao gestor). */
     public function update(User $user, Reserva $reserva): bool
     {
-        return $user->eGestor() || $this->eDono($user, $reserva);
+        return $user->eGestor();
     }
 
     /** Apagar: o gestor apaga todas, o utilizador só as suas. */

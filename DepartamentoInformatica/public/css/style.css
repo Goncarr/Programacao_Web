@@ -259,6 +259,29 @@ main.container {
     box-shadow: 0 0 0 3px rgba(13, 27, 76, .15);
 }
 
+.form-grupo textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: .5rem .75rem;
+    font: inherit;
+    line-height: 1.5;
+    color: var(--color-text);
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    resize: vertical; /* só deixa aumentar a altura, não a largura */
+}
+
+.form-grupo textarea:hover {
+    border-color: var(--color-muted);
+}
+
+.form-grupo textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(13, 27, 76, .15);
+}
+
 .form-grupo select option {
     color: var(--color-text);
     background: #fff;

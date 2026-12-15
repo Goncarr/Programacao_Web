@@ -67,12 +67,24 @@ Route::middleware('auth')->group(function () {
     Route::post('/reservas', [ReservaController::class, 'store'])->name('reservas.store');
 });
 
-// Reservas: aprovar, editar e eliminar só Gestor ou Administrador
+/*
+Reservas: editar e eliminar usam a ReservaPolicy (app/Policies/ReservaPolicy.php):
+- Gestor/Administrador: todas as reservas;
+- utilizador normal: só as suas.
+"can:update,reserva" chama ReservaPolicy::update() com a reserva do {reserva} do URL.
+*/
+Route::middleware('auth')->group(function () {
+    Route::get('/reservas/{reserva}/edit', [ReservaController::class, 'edit'])
+        ->middleware('can:update,reserva')->name('reservas.edit');
+    Route::put('/reservas/{reserva}', [ReservaController::class, 'update'])
+        ->middleware('can:update,reserva')->name('reservas.update');
+    Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])
+        ->middleware('can:delete,reserva')->name('reservas.destroy');
+});
+
+// Reservas: aprovar só Gestor ou Administrador
 Route::middleware(['auth', 'can:gerir-equipamentos'])->group(function () {
     Route::patch('/reservas/{reserva}/aprovar', [ReservaController::class, 'aprovar'])->name('reservas.aprovar');
-    Route::get('/reservas/{reserva}/edit', [ReservaController::class, 'edit'])->name('reservas.edit');
-    Route::put('/reservas/{reserva}', [ReservaController::class, 'update'])->name('reservas.update');
-    Route::delete('/reservas/{reserva}', [ReservaController::class, 'destroy'])->name('reservas.destroy');
 });
 
 Route::middleware(['auth:sanctum', 'can:gerir-equipamentos'])->group(function () {

@@ -12,8 +12,8 @@ use App\Models\User;
  *  -----------------|--------------------------|-----------------------
  *  ver lista        | só as suas reservas      | todas
  *  criar            | sim (para si próprio)    | sim (para qualquer utilizador)
- *  editar           | não                      | todas
- *  apagar           | não                      | sim
+ *  editar           | só as suas reservas      | todas
+ *  apagar           | só as suas reservas      | todas
  *
  * O Laravel encontra esta classe sozinho, porque se chama <Modelo>Policy
  * e está em app/Policies. É usada nas rotas com o middleware "can:..."
@@ -45,10 +45,10 @@ class ReservaPolicy
         return $user->eGestor();
     }
 
-    /** Apagar: só gestores e administradores. */
+    /** Apagar: o gestor apaga todas, o utilizador só as suas. */
     public function delete(User $user, Reserva $reserva): bool
     {
-        return $user->eGestor();
+        return $user->eGestor() || $this->eDono($user, $reserva);
     }
 
     /** A reserva pertence a este utilizador? ((int) evita diferenças entre "5" e 5 vindos da BD) */

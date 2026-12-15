@@ -42,9 +42,8 @@
                     <td>{{ $r->equipamentos->pluck('nome')->join(', ') ?: '—' }}</td>
                     <td>{{ $r->aprovado ? 'Aprovada' : 'Pendente' }}</td>
                     <td class="text-right actions">
-                        {{-- Aprovar, editar e apagar: só Gestor ou Administrador --}}
+                        {{-- Aprovar: só Gestor ou Administrador, e só nas reservas pendentes --}}
                         @can('gerir-equipamentos')
-                            {{-- O botão Aprovar só aparece nas reservas ainda pendentes --}}
                             @unless ($r->aprovado)
                                 <form action="{{ route('reservas.aprovar', $r) }}" method="POST">
                                     @csrf
@@ -52,9 +51,14 @@
                                     <button type="submit" class="btn btn-primary btn-sm">Aprovar</button>
                                 </form>
                             @endunless
+                        @endcan
 
+                        {{-- Editar/Apagar: regras da ReservaPolicy (Gestor/Admin todas; utilizador só as suas) --}}
+                        @can('update', $r)
                             <a href="{{ route('reservas.edit', $r) }}" class="btn btn-secondary btn-sm">Editar</a>
+                        @endcan
 
+                        @can('delete', $r)
                             <form action="{{ route('reservas.destroy', $r) }}" method="POST"
                                   onsubmit="return confirm('Apagar esta reserva?')">
                                 @csrf

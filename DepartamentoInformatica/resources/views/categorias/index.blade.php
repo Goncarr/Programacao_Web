@@ -26,16 +26,16 @@
                     <p class="card-text text-muted">Equipamentos: {{ $categoria->equipamentos_count }}</p>
 
                     @can('gerir-equipamentos')
-                    <div class="card-acoes">
-                        <a href="{{ route('categorias.edit', $categoria) }}" class="btn btn-primary">Editar</a>
+                        <div class="card-acoes">
+                            <a href="{{ route('categorias.edit', $categoria) }}" class="btn btn-primary">Editar</a>
 
-                        <form method="POST" action="{{ route('categorias.destroy', $categoria) }}"
-                              onsubmit="return confirm('Eliminar esta categoria?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger">Eliminar</button>
-                        </form>
-                    </div>
+                            <form method="POST" action="{{ route('categorias.destroy', $categoria) }}"
+                                  onsubmit="return confirm('Eliminar esta categoria?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger">Eliminar</button>
+                            </form>
+                        </div>
                     @endcan
                 </div>
             </div>
